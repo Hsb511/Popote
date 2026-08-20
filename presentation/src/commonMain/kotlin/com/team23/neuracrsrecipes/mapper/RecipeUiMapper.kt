@@ -41,7 +41,7 @@ class RecipeUiMapper(
 			id = id,
 			title = title,
 			imageProperty = imageUiMapper.toImageProperty(imageUrl, title),
-			cuisineFlag = null,
+			cuisineFlag = tags.filterIsInstance<TagDomainModel.CuisineRegion>().firstOrNull()?.let { tagUiMapper.toFlagProperty(it) },
 			languageFlag = when (language) {
 				LanguageDomainModel.ENGLISH -> FlagProperty.UK_US
 				LanguageDomainModel.FRENCH -> FlagProperty.FRENCH
