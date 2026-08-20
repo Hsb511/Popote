@@ -46,6 +46,10 @@ internal class GroceryListDataRepository(
             }
         }
 
+    override fun getGroceryListRecipeIds(): Flow<List<String>> {
+        return groceryListDao.getAll().map { it.map { item -> item.recipeId } }
+    }
+
     override suspend fun clearAllGroceryList() {
         groceryListDao.deleteAll()
         groceryListDao.deleteAllExcludedIngredients()

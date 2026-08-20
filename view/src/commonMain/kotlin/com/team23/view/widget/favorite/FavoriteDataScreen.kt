@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.team23.neuracrsrecipes.model.action.CellAction
+import com.team23.neuracrsrecipes.model.action.FavoriteAction
 import com.team23.neuracrsrecipes.model.property.DisplayType
 import com.team23.neuracrsrecipes.model.uistate.FavoriteUiState
 import com.team23.view.ds.cell.Cell
@@ -26,12 +27,7 @@ import com.team23.view.mapper.RecipeUiMapper
 fun FavoriteDataScreen(
 	state: FavoriteUiState.Data.WithFavorites,
 	modifier: Modifier = Modifier,
-	onRecipeClick: (String) -> Unit = {},
-	onFavoriteClick: (String) -> Unit = {},
-	onToggleGroceryListClick: (String) -> Unit = {},
-	onDisplayClick: () -> Unit = {},
-	onLocalPhoneClick: () -> Unit = {},
-	onRemoveAllClick: () -> Unit = {},
+	onAction: (FavoriteAction) -> Unit = {},
 ) {
 	val displayType = state.displayType
 	val summarizedRecipes = state.favorites
@@ -58,8 +54,8 @@ fun FavoriteDataScreen(
 		item(span = StaggeredGridItemSpan.FullLine) {
 			FavoriteHeader(
 				displayType = displayType,
-				onDisplayClick = onDisplayClick,
-				onRemoveAllClick = onRemoveAllClick,
+				onDisplayClick = { onAction(FavoriteAction.DisplayClick) },
+				onRemoveAllClick = { onAction(FavoriteAction.OpenRemoveAll) },
 			)
 		}
 		items(
@@ -70,16 +66,16 @@ fun FavoriteDataScreen(
 				cellProperty = cellProperty,
 				onAction = { action ->
 					when (action) {
-                        CellAction.FavoriteClick -> onFavoriteClick(cellProperty.id)
-                        CellAction.LocalPhoneClick -> onLocalPhoneClick()
-                        CellAction.GroceryListClick -> onToggleGroceryListClick(cellProperty.id)
+                        CellAction.FavoriteClick -> onAction(FavoriteAction.FavoriteClick(cellProperty.id))
+                        CellAction.LocalPhoneClick -> onAction(FavoriteAction.LocalPhoneClick)
+                        CellAction.GroceryListClick -> onAction(FavoriteAction.ToggleGroceryListClick(cellProperty.id))
                     }
 				},
 				modifier = Modifier
 					.heightIn(max = getCurrentScreenHeight() / 2)
 					.clickable {
-						onRecipeClick(cellProperty.id)
-				},
+						onAction(FavoriteAction.RecipeClick(cellProperty.id))
+					},
 			)
 		}
 	}

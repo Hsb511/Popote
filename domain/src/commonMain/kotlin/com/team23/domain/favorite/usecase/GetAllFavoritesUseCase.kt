@@ -6,7 +6,7 @@ import com.team23.domain.recipe.model.RecipeDomainModel
 import com.team23.domain.tag.repository.TagRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.transformLatest
 
 class GetAllFavoritesUseCase(
@@ -16,14 +16,22 @@ class GetAllFavoritesUseCase(
 ) {
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun invoke(): Flow<List<RecipeDomainModel.Summarized>> = favoriteRepository.getAllFavorites()
-        .transformLatest { favoriteRecipes ->
+    fun invoke(): Flow<List<RecipeDomainModel.Summarized>> = combine(
+        favoriteRepository.getAllFavorites(),
+        groceryListRepository.getGroceryListRecipeIds(),
+    ) { favoriteRecipes, groceryListRecipeIds ->
+            favoriteRecipes
+                .sortedBy { it.title }
+                .map { recipe ->
+                    val isInGroceryList = groceryListRecipeIds.contains(recipe.id)
+                    recipe.copy(isInGroceryList = isInGroceryList)
+                }
+    }.transformLatest { favoriteRecipes ->
             emit(favoriteRecipes)
 
             val enrichedRecipes = favoriteRecipes.map { recipe ->
                 val cuisineRegion = tagRepository.getCuisineRegion(recipe.id)
-                val isInGroceryList = groceryListRepository.isInGroceryList(recipe.id).firstOrNull() ?: false
-                recipe.copy(cuisineRegion = cuisineRegion, isInGroceryList = isInGroceryList)
+                recipe.copy(cuisineRegion = cuisineRegion)
             }
 
             emit(enrichedRecipes)

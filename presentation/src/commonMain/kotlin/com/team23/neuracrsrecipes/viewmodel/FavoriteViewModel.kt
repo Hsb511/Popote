@@ -9,11 +9,14 @@ import com.team23.neuracrsrecipes.extension.next
 import com.team23.neuracrsrecipes.handler.SnackbarHandler
 import com.team23.neuracrsrecipes.mapper.DisplayTypeUiMapper
 import com.team23.neuracrsrecipes.mapper.SummarizedRecipeUiMapper
+import com.team23.neuracrsrecipes.model.action.FavoriteAction
+import com.team23.neuracrsrecipes.model.event.FavoriteUiEvent
 import com.team23.neuracrsrecipes.model.uimodel.SnackbarResultUiModel
 import com.team23.neuracrsrecipes.model.uistate.FavoriteUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -45,6 +48,21 @@ class FavoriteViewModel(
             )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, FavoriteUiState.Loading)
+
+    private val _uiEvent = MutableSharedFlow<FavoriteUiEvent>()
+    val uiEvent = _uiEvent
+
+    fun onAction(action: FavoriteAction) {
+        when (action) {
+            is FavoriteAction.FavoriteClick -> onFavoriteClick(action.recipeId)
+            is FavoriteAction.DisplayClick -> onDisplayTypeClick()
+            is FavoriteAction.LocalPhoneClick -> onLocalPhoneClick()
+            is FavoriteAction.RemoveAllConfirm -> onRemoveAllConfirm()
+            is FavoriteAction.ToggleGroceryListClick -> onToggleGroceryListClick(action.recipeId)
+            is FavoriteAction.OpenRemoveAll -> emitUiEvent(FavoriteUiEvent.OpenRemoveAllDialog)
+            is FavoriteAction.RecipeClick -> emitUiEvent(FavoriteUiEvent.OpenRecipeDetail(action.recipeId))
+        }
+    }
 
     fun onFavoriteClick(recipeId: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -87,6 +105,12 @@ class FavoriteViewModel(
                     groceryListRepository.toggleInGroceryList(recipeId)
                 }
             }
+        }
+    }
+
+    private fun emitUiEvent(event: FavoriteUiEvent) {
+        viewModelScope.launch(Dispatchers.IO) {
+            _uiEvent.emit(event)
         }
     }
 }
