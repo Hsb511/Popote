@@ -64,7 +64,6 @@ fun NicknameDrawerItem(
             onDismissRequest = { isDialogVisible = false },
         )
     }
-
 }
 
 @Composable

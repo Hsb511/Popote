@@ -43,6 +43,7 @@ fun ModalMenuDrawer(
                 nickname = preferencesViewModel.nickname.collectAsState().value,
                 translationPreferences = preferencesViewModel.translationPreferences.collectAsState().value,
                 deviceLanguageName = preferencesViewModel.deviceLanguageName,
+                deviceLanguageCode = preferencesViewModel.deviceLanguageCode,
                 versionName = drawerUiModel.versionName,
                 onChangeNickname = preferencesViewModel::onChangeLocalNickname,
                 onChangeTranslationPreferences = preferencesViewModel::onChangeTranslationPreferences,
@@ -57,6 +58,7 @@ private fun ModalMenuDrawerContent(
     nickname: String?,
     translationPreferences: TranslationPreferencesUiModel,
     deviceLanguageName: String,
+    deviceLanguageCode: String,
     versionName: String,
     onChangeNickname: (String) -> Unit = {},
     onChangeTranslationPreferences: (TranslationPreferencesUiModel) -> Unit = {},
@@ -73,6 +75,7 @@ private fun ModalMenuDrawerContent(
         TranslationPreferencesDrawerItem(
             preferences = translationPreferences,
             deviceLanguageName = deviceLanguageName,
+            deviceLanguageCode = deviceLanguageCode,
             onChangePreferences = onChangeTranslationPreferences,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
         )

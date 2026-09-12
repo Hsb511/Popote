@@ -9,6 +9,7 @@ import com.team23.neuracrsrecipes.mapper.PromotedLaneUiMapper
 import com.team23.neuracrsrecipes.mapper.RecipeUiMapper
 import com.team23.neuracrsrecipes.mapper.SummarizedRecipeUiMapper
 import com.team23.neuracrsrecipes.mapper.TagUiMapper
+import com.team23.neuracrsrecipes.mapper.TranslationPreferencesUiMapper
 import com.team23.neuracrsrecipes.mapper.GroceryListUiMapper
 import com.team23.neuracrsrecipes.viewmodel.AddViewModel
 import com.team23.neuracrsrecipes.viewmodel.FavoriteViewModel
@@ -41,6 +42,7 @@ val presentationModule = module {
     factoryOf(::TagUiMapper)
     factoryOf(::PromotedLaneUiMapper)
     factoryOf(::GroceryListUiMapper)
+    factoryOf(::TranslationPreferencesUiMapper)
 
     // View model
     factoryOf(::AddViewModel)

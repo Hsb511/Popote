@@ -1,11 +1,12 @@
 package com.team23.neuracrsrecipes.viewmodel
 
-import com.team23.domain.preference.model.TranslationPreferences
 import com.team23.domain.preference.usecase.GetTranslationPreferencesUseCase
 import com.team23.domain.preference.usecase.SetTranslationPreferencesUseCase
 import com.team23.domain.user.usecase.GetUserNicknameUseCase
 import com.team23.domain.user.usecase.SetUserNicknameUseCase
 import com.team23.neuracrsrecipes.extension.getLocalLanguageDisplayName
+import com.team23.neuracrsrecipes.extension.getLocalLanguage
+import com.team23.neuracrsrecipes.mapper.TranslationPreferencesUiMapper
 import com.team23.neuracrsrecipes.model.uimodel.TranslationPreferencesUiModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,15 +23,17 @@ class PreferencesViewModel(
     private val setUserNicknameUseCase: SetUserNicknameUseCase,
     getTranslationPreferencesUseCase: GetTranslationPreferencesUseCase,
     private val setTranslationPreferencesUseCase: SetTranslationPreferencesUseCase,
+    private val translationPreferencesUiMapper: TranslationPreferencesUiMapper,
     private val viewModelScope: CoroutineScope,
 ) {
     val nickname: StateFlow<String?> = getUserNicknameUseCase.invoke()
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val deviceLanguageName: String = getLocalLanguageDisplayName()
+    val deviceLanguageCode: String = getLocalLanguage()
 
     private val _translationPreferences = MutableStateFlow(
-        getTranslationPreferencesUseCase.invoke().toUiModel()
+        translationPreferencesUiMapper.toUiModel(getTranslationPreferencesUseCase.invoke())
     )
     val translationPreferences: StateFlow<TranslationPreferencesUiModel> = _translationPreferences
 
@@ -43,29 +46,9 @@ class PreferencesViewModel(
     fun onChangeTranslationPreferences(preferences: TranslationPreferencesUiModel) {
         _translationPreferences.value = preferences
         viewModelScope.launch(Dispatchers.IO) {
-            setTranslationPreferencesUseCase.invoke(preferences.toDomainModel())
+            setTranslationPreferencesUseCase.invoke(
+                translationPreferencesUiMapper.toDomainModel(preferences)
+            )
         }
     }
-}
-
-private fun TranslationPreferences.toUiModel(): TranslationPreferencesUiModel = when (this) {
-    TranslationPreferences.Raw -> TranslationPreferencesUiModel.Raw
-    is TranslationPreferences.WithLocale -> when (locale) {
-        TranslationPreferences.WithLocale.Locale.Device -> TranslationPreferencesUiModel.Device
-        TranslationPreferences.WithLocale.Locale.English -> TranslationPreferencesUiModel.English
-        TranslationPreferences.WithLocale.Locale.French -> TranslationPreferencesUiModel.French
-    }
-}
-
-private fun TranslationPreferencesUiModel.toDomainModel(): TranslationPreferences = when (this) {
-    TranslationPreferencesUiModel.Raw -> TranslationPreferences.Raw
-    TranslationPreferencesUiModel.Device -> TranslationPreferences.WithLocale(
-        TranslationPreferences.WithLocale.Locale.Device
-    )
-    TranslationPreferencesUiModel.English -> TranslationPreferences.WithLocale(
-        TranslationPreferences.WithLocale.Locale.English
-    )
-    TranslationPreferencesUiModel.French -> TranslationPreferences.WithLocale(
-        TranslationPreferences.WithLocale.Locale.French
-    )
 }

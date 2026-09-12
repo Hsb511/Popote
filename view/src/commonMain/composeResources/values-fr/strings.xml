@@ -80,6 +80,8 @@
     <string name="drawer_dialog_text">Il sera utilisé comme nom d'auteur sur les recettes que vous ajouterez sur votre téléphone et que vous pourrez partager plus tard.</string>
     <string name="drawer_dialog_placeholder">Pseudo</string>
     <string name="drawer_translation_title">Traduction des recettes</string>
+    <string name="drawer_translation_disabled">Traduction automatique désactivée</string>
+    <string name="drawer_translation_enabled">Traduire automatiquement en : %1$s</string>
     <string name="drawer_translation_none">Aucune traduction</string>
     <string name="drawer_translation_automatic">Traduction automatique</string>
     <string name="drawer_translation_device">Langue de l’appareil (%1$s)</string>
