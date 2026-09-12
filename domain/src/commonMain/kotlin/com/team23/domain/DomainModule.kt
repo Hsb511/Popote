@@ -3,6 +3,8 @@ package com.team23.domain
 import com.team23.domain.favorite.usecase.GetAllFavoritesUseCase
 import com.team23.domain.grocery.usecase.GetGroceryListUseCase
 import com.team23.domain.preference.usecase.UpdatePreferenceUseCase
+import com.team23.domain.preference.usecase.GetTranslationPreferencesUseCase
+import com.team23.domain.preference.usecase.SetTranslationPreferencesUseCase
 import com.team23.domain.recipe.usecase.CreateNewRecipeUseCase
 import com.team23.domain.recipe.usecase.DeleteRecipeUseCase
 import com.team23.domain.recipe.usecase.GetAllSummarizedRecipesUseCase
@@ -24,6 +26,8 @@ import org.koin.dsl.module
 val domainModule = module {
     // Preference
     factoryOf(::UpdatePreferenceUseCase)
+    factoryOf(::GetTranslationPreferencesUseCase)
+    factoryOf(::SetTranslationPreferencesUseCase)
 
     // Favorite
     factoryOf(::GetAllFavoritesUseCase)

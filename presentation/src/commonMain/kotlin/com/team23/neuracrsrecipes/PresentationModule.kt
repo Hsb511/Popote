@@ -15,7 +15,7 @@ import com.team23.neuracrsrecipes.viewmodel.FavoriteViewModel
 import com.team23.neuracrsrecipes.viewmodel.HomeViewModel
 import com.team23.neuracrsrecipes.viewmodel.RecipeViewModel
 import com.team23.neuracrsrecipes.viewmodel.SearchViewModel
-import com.team23.neuracrsrecipes.viewmodel.UserViewModel
+import com.team23.neuracrsrecipes.viewmodel.PreferencesViewModel
 import com.team23.neuracrsrecipes.viewmodel.GroceryListViewModel
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.MainScope
@@ -48,7 +48,7 @@ val presentationModule = module {
     factoryOf(::HomeViewModel)
     factoryOf(::RecipeViewModel)
     factoryOf(::SearchViewModel)
-    factoryOf(::UserViewModel)
+    factoryOf(::PreferencesViewModel)
     factoryOf(::GroceryListViewModel)
 }
 

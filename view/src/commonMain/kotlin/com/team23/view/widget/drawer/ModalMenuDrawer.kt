@@ -12,7 +12,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.team23.neuracrsrecipes.model.uimodel.DrawerUiModel
-import com.team23.neuracrsrecipes.viewmodel.UserViewModel
+import com.team23.neuracrsrecipes.model.uimodel.TranslationPreferencesUiModel
+import com.team23.neuracrsrecipes.viewmodel.PreferencesViewModel
 import com.team23.view.extension.BackHandler
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -24,7 +25,7 @@ fun ModalMenuDrawer(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val userViewModel = koinInject<UserViewModel>()
+    val preferencesViewModel = koinInject<PreferencesViewModel>()
     val coroutineScope = rememberCoroutineScope()
 
     BackHandler(enabled = drawerState.isOpen) {
@@ -39,9 +40,12 @@ fun ModalMenuDrawer(
         gesturesEnabled = false,
         drawerContent = {
             ModalMenuDrawerContent(
-                nickname = userViewModel.nickname.collectAsState().value,
+                nickname = preferencesViewModel.nickname.collectAsState().value,
+                translationPreferences = preferencesViewModel.translationPreferences.collectAsState().value,
+                deviceLanguageName = preferencesViewModel.deviceLanguageName,
                 versionName = drawerUiModel.versionName,
-                onChangeNickname = userViewModel::onChangeLocalNickname,
+                onChangeNickname = preferencesViewModel::onChangeLocalNickname,
+                onChangeTranslationPreferences = preferencesViewModel::onChangeTranslationPreferences,
             )
         },
         content = content,
@@ -51,8 +55,11 @@ fun ModalMenuDrawer(
 @Composable
 private fun ModalMenuDrawerContent(
     nickname: String?,
+    translationPreferences: TranslationPreferencesUiModel,
+    deviceLanguageName: String,
     versionName: String,
     onChangeNickname: (String) -> Unit = {},
+    onChangeTranslationPreferences: (TranslationPreferencesUiModel) -> Unit = {},
 ) {
     ModalDrawerSheet {
         Spacer(modifier = Modifier.height(64.dp)) // TopAppBar height
@@ -62,6 +69,12 @@ private fun ModalMenuDrawerContent(
             modifier = Modifier
                 .padding(horizontal = 8.dp)
                 .padding(top = 8.dp)
+        )
+        TranslationPreferencesDrawerItem(
+            preferences = translationPreferences,
+            deviceLanguageName = deviceLanguageName,
+            onChangePreferences = onChangeTranslationPreferences,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
         )
         Spacer(modifier = Modifier.weight(1f))
         DrawerFooter(versionName = versionName)

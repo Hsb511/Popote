@@ -78,6 +78,12 @@
     <string name="drawer_name_set">Your nickname is %1$s</string>
     <string name="drawer_dialog_text">It will be used as an author name on the recipe you will add on your phone and that you can share later.</string>
     <string name="drawer_dialog_placeholder">Nickname</string>
+    <string name="drawer_translation_title">Recipe translation</string>
+    <string name="drawer_translation_none">No translation</string>
+    <string name="drawer_translation_automatic">Automatic translation</string>
+    <string name="drawer_translation_device">Device language (%1$s)</string>
+    <string name="drawer_translation_english">English</string>
+    <string name="drawer_translation_french">French</string>
 
     <!-- scaffold -->
     <string name="scaffold_title" >Popote</string>
