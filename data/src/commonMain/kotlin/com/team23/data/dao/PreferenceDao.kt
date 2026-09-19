@@ -1,7 +1,6 @@
 package com.team23.data.dao
 
 import app.cash.sqldelight.coroutines.asFlow
-import app.cash.sqldelight.coroutines.mapToOne
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.team23.data.models.PreferenceDataModel
 import data.AppDatabaseQueries
@@ -14,7 +13,10 @@ internal class PreferenceDao(
 ) {
 
     fun insertOrReplace(preferenceDataModel: PreferenceDataModel) {
-        dbQueries.insertPreference(preferenceDataModel.toDbModel())
+        dbQueries.insertPreference(
+            preferenceDataModel.label,
+            preferenceDataModel.value.toLong(),
+        )
     }
 
     fun deleteByLabel(label: String) {
@@ -26,10 +28,4 @@ internal class PreferenceDao(
             .asFlow()
             .mapToOneOrNull(Dispatchers.Default)
             .map { it ?: 0L }
-
-    private fun PreferenceDataModel.toDbModel() = data.PreferenceDataModel(
-        id = id,
-        label = label,
-        value_ = value.toLong(),
-    )
 }

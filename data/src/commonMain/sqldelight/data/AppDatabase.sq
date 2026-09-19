@@ -99,7 +99,7 @@ DELETE FROM UserDataModel WHERE id = :id;
 
 
 insertPreference:
-INSERT INTO PreferenceDataModel VALUES ?;
+INSERT INTO PreferenceDataModel(label, value) VALUES (?, ?);
 
 deletePreferenceByLabel:
 DELETE FROM PreferenceDataModel WHERE label = :label;
