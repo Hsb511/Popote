@@ -40,6 +40,7 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.android)
+            implementation(libs.ml.kit.translate)
             implementation(libs.sql.delight.android)
         }
         iosMain.dependencies {
