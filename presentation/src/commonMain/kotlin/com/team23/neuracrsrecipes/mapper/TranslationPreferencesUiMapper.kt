@@ -1,28 +1,28 @@
 package com.team23.neuracrsrecipes.mapper
 
-import com.team23.domain.preference.model.TranslationPreferences
+import com.team23.domain.preference.model.PreferenceDomainModel.Translation
 import com.team23.neuracrsrecipes.model.uimodel.TranslationPreferencesUiModel
 
 class TranslationPreferencesUiMapper {
-    fun toUiModel(preferences: TranslationPreferences): TranslationPreferencesUiModel = when (preferences) {
-        TranslationPreferences.Raw -> TranslationPreferencesUiModel.Raw
-        is TranslationPreferences.WithLocale -> when (preferences.locale) {
-            TranslationPreferences.WithLocale.Locale.Device -> TranslationPreferencesUiModel.Device
-            TranslationPreferences.WithLocale.Locale.English -> TranslationPreferencesUiModel.English
-            TranslationPreferences.WithLocale.Locale.French -> TranslationPreferencesUiModel.French
+    fun toUiModel(preferences: Translation): TranslationPreferencesUiModel = when (preferences) {
+        Translation.Raw -> TranslationPreferencesUiModel.Raw
+        is Translation.WithLocale -> when (preferences.locale) {
+            Translation.WithLocale.Locale.Device -> TranslationPreferencesUiModel.Device
+            Translation.WithLocale.Locale.English -> TranslationPreferencesUiModel.English
+            Translation.WithLocale.Locale.French -> TranslationPreferencesUiModel.French
         }
     }
 
-    fun toDomainModel(preferences: TranslationPreferencesUiModel): TranslationPreferences = when (preferences) {
-        TranslationPreferencesUiModel.Raw -> TranslationPreferences.Raw
-        TranslationPreferencesUiModel.Device -> TranslationPreferences.WithLocale(
-            TranslationPreferences.WithLocale.Locale.Device
+    fun toDomainModel(preferences: TranslationPreferencesUiModel): Translation = when (preferences) {
+        TranslationPreferencesUiModel.Raw -> Translation.Raw
+        TranslationPreferencesUiModel.Device -> Translation.WithLocale(
+            Translation.WithLocale.Locale.Device
         )
-        TranslationPreferencesUiModel.English -> TranslationPreferences.WithLocale(
-            TranslationPreferences.WithLocale.Locale.English
+        TranslationPreferencesUiModel.English -> Translation.WithLocale(
+            Translation.WithLocale.Locale.English
         )
-        TranslationPreferencesUiModel.French -> TranslationPreferences.WithLocale(
-            TranslationPreferences.WithLocale.Locale.French
+        TranslationPreferencesUiModel.French -> Translation.WithLocale(
+            Translation.WithLocale.Locale.French
         )
     }
 }

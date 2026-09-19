@@ -6,6 +6,7 @@ import com.team23.data.models.PreferenceLabel.DISPLAY_TYPE
 import com.team23.domain.preference.model.PreferenceDomainModel
 import com.team23.domain.preference.repository.PreferenceRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
 internal class PreferenceDataRepository(
@@ -24,4 +25,12 @@ internal class PreferenceDataRepository(
 	override fun getDisplayType(): Flow<PreferenceDomainModel.DisplayType> = preferenceDao.getPreferenceByLabel(DISPLAY_TYPE)
 		.map { it.toInt() }
 		.map(preferenceMapper::toDomainDisplayType)
+
+	override suspend fun setTranslationPreferences(preferences: PreferenceDomainModel.Translation) {
+
+	}
+
+	override fun getTranslationPreferences(): Flow<PreferenceDomainModel.Translation> {
+		return flow { emit( PreferenceDomainModel.Translation.Raw) }
+	}
 }

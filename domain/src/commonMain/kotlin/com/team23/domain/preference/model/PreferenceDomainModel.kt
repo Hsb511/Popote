@@ -6,4 +6,14 @@ sealed class PreferenceDomainModel {
 		data object SmallCard: DisplayType()
 		data object List: DisplayType()
 	}
+
+	sealed interface Translation {
+		data object Raw : Translation
+
+		data class WithLocale(
+			val locale: Locale,
+		) : Translation {
+			enum class Locale { Device, English, French }
+		}
+	}
 }

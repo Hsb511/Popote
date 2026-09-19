@@ -1,7 +1,6 @@
 package com.team23.neuracrsrecipes.viewmodel
 
-import com.team23.domain.preference.usecase.GetTranslationPreferencesUseCase
-import com.team23.domain.preference.usecase.SetTranslationPreferencesUseCase
+import com.team23.domain.preference.repository.PreferenceRepository
 import com.team23.domain.user.usecase.GetUserNicknameUseCase
 import com.team23.domain.user.usecase.SetUserNicknameUseCase
 import com.team23.neuracrsrecipes.extension.getLocalLanguage
@@ -20,9 +19,8 @@ import kotlinx.coroutines.launch
 
 class PreferencesViewModel(
     getUserNicknameUseCase: GetUserNicknameUseCase,
+    private val preferenceRepository: PreferenceRepository,
     private val setUserNicknameUseCase: SetUserNicknameUseCase,
-    getTranslationPreferencesUseCase: GetTranslationPreferencesUseCase,
-    private val setTranslationPreferencesUseCase: SetTranslationPreferencesUseCase,
     private val translationPreferencesUiMapper: TranslationPreferencesUiMapper,
     private val viewModelScope: CoroutineScope,
 ) {
@@ -31,7 +29,7 @@ class PreferencesViewModel(
 
     val preferences: StateFlow<PreferencesUiModel> = combine(
         getUserNicknameUseCase.invoke(),
-        getTranslationPreferencesUseCase.invoke(),
+        preferenceRepository.getTranslationPreferences(),
     ) { nickname, translationPreferences ->
         PreferencesUiModel(
             nickname = nickname,
@@ -53,7 +51,7 @@ class PreferencesViewModel(
 
     fun onChangeTranslationPreferences(preferences: TranslationPreferencesUiModel) {
         viewModelScope.launch(Dispatchers.IO) {
-            setTranslationPreferencesUseCase.invoke(
+            preferenceRepository.setTranslationPreferences(
                 translationPreferencesUiMapper.toDomainModel(preferences)
             )
         }

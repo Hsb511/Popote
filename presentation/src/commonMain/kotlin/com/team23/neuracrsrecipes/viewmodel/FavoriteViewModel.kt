@@ -4,7 +4,6 @@ import com.team23.domain.favorite.repository.FavoriteRepository
 import com.team23.domain.favorite.usecase.GetAllFavoritesUseCase
 import com.team23.domain.grocery.repository.GroceryListRepository
 import com.team23.domain.preference.repository.PreferenceRepository
-import com.team23.domain.preference.usecase.UpdatePreferenceUseCase
 import com.team23.neuracrsrecipes.extension.next
 import com.team23.neuracrsrecipes.handler.SnackbarHandler
 import com.team23.neuracrsrecipes.mapper.DisplayTypeUiMapper
@@ -26,10 +25,9 @@ import kotlinx.coroutines.launch
 
 class FavoriteViewModel(
     getAllFavoritesUseCase: GetAllFavoritesUseCase,
-    preferenceRepository: PreferenceRepository,
+    private val preferenceRepository: PreferenceRepository,
     private val favoriteRepository: FavoriteRepository,
     private val groceryListRepository: GroceryListRepository,
-    private val updatePreferenceUseCase: UpdatePreferenceUseCase,
     private val summarizedRecipeUiMapper: SummarizedRecipeUiMapper,
     private val displayTypeUiMapper: DisplayTypeUiMapper,
     private val viewModelScope: CoroutineScope,
@@ -75,9 +73,7 @@ class FavoriteViewModel(
         if (currentState is FavoriteUiState.Data.WithFavorites) {
             val newDisplayType = currentState.displayType.next()
             viewModelScope.launch(Dispatchers.IO) {
-                updatePreferenceUseCase.invoke(
-                    displayTypeUiMapper.toDisplayTypeDomainModel(newDisplayType)
-                )
+                preferenceRepository.setDisplayType(displayTypeUiMapper.toDisplayTypeDomainModel(newDisplayType))
             }
         }
     }
