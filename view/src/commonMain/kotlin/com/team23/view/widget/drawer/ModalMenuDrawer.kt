@@ -12,6 +12,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.team23.neuracrsrecipes.model.uimodel.DrawerUiModel
+import com.team23.neuracrsrecipes.model.uimodel.PreferencesUiModel
 import com.team23.neuracrsrecipes.model.uimodel.TranslationPreferencesUiModel
 import com.team23.neuracrsrecipes.viewmodel.PreferencesViewModel
 import com.team23.view.extension.BackHandler
@@ -26,6 +27,7 @@ fun ModalMenuDrawer(
     content: @Composable () -> Unit,
 ) {
     val preferencesViewModel = koinInject<PreferencesViewModel>()
+    val preferences = preferencesViewModel.preferences.collectAsState().value
     val coroutineScope = rememberCoroutineScope()
 
     BackHandler(enabled = drawerState.isOpen) {
@@ -40,8 +42,7 @@ fun ModalMenuDrawer(
         gesturesEnabled = false,
         drawerContent = {
             ModalMenuDrawerContent(
-                nickname = preferencesViewModel.nickname.collectAsState().value,
-                translationPreferences = preferencesViewModel.translationPreferences.collectAsState().value,
+                preferences = preferences,
                 deviceLanguageName = preferencesViewModel.deviceLanguageName,
                 deviceLanguageCode = preferencesViewModel.deviceLanguageCode,
                 versionName = drawerUiModel.versionName,
@@ -55,8 +56,7 @@ fun ModalMenuDrawer(
 
 @Composable
 private fun ModalMenuDrawerContent(
-    nickname: String?,
-    translationPreferences: TranslationPreferencesUiModel,
+    preferences: PreferencesUiModel,
     deviceLanguageName: String,
     deviceLanguageCode: String,
     versionName: String,
@@ -66,14 +66,14 @@ private fun ModalMenuDrawerContent(
     ModalDrawerSheet {
         Spacer(modifier = Modifier.height(64.dp)) // TopAppBar height
         NicknameDrawerItem(
-            nickname = nickname,
+            nickname = preferences.nickname,
             onChangeNickname = onChangeNickname,
             modifier = Modifier
                 .padding(horizontal = 8.dp)
                 .padding(top = 8.dp)
         )
         TranslationPreferencesDrawerItem(
-            preferences = translationPreferences,
+            preferences = preferences.translationPreferences,
             deviceLanguageName = deviceLanguageName,
             deviceLanguageCode = deviceLanguageCode,
             onChangePreferences = onChangeTranslationPreferences,
