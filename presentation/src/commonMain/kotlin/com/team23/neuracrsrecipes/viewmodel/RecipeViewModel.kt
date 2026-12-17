@@ -44,27 +44,26 @@ class RecipeViewModel(
     val currentServingsAmount = mutableStateOf(0)
     private lateinit var defaultIngredients: List<IngredientUiModel>
 
-    fun getRecipe(sanitizedRecipeId: String?) {
+    suspend fun getRecipe(sanitizedRecipeId: String?) {
         if (sanitizedRecipeId == null) {
             _uiState.value = RecipeUiState.Error(createErrorUiModel("The recipe link is invalid"))
-        } else {
-            viewModelScope.launch(Dispatchers.Main) {
-                getFullRecipeByIdUseCase.invoke(sanitizedRecipeId.toUrlRecipeId()).collect { result ->
-                    result.onSuccess { fullRecipe ->
-                        val recipeUiModel = recipeUiMapper.toRecipeUiModel(fullRecipe)
-                        if (currentServingsAmount.value == 0) {
-                            currentServingsAmount.value = recipeUiModel.defaultServingsAmount
-                        }
-                        _uiState.value = RecipeUiState.Data(recipeUiModel)
-                        if (!this@RecipeViewModel::defaultIngredients.isInitialized) {
-                            defaultIngredients = recipeUiModel.ingredients
-                        }
-                    }.onFailure {
-                        _uiState.value = RecipeUiState.Error(
-                            createErrorUiModel("${it.getScopeName()} ${it.message}")
-                        )
-                    }
+            return
+        }
+
+        _uiState.value = RecipeUiState.Loading
+        currentServingsAmount.value = 0
+        getFullRecipeByIdUseCase.invoke(sanitizedRecipeId.toUrlRecipeId()).collect { result ->
+            result.onSuccess { fullRecipe ->
+                val recipeUiModel = recipeUiMapper.toRecipeUiModel(fullRecipe)
+                if (currentServingsAmount.value == 0) {
+                    currentServingsAmount.value = recipeUiModel.defaultServingsAmount
                 }
+                defaultIngredients = recipeUiModel.ingredients
+                _uiState.value = RecipeUiState.Data(recipeUiModel)
+            }.onFailure {
+                _uiState.value = RecipeUiState.Error(
+                    createErrorUiModel("${it.getScopeName()} ${it.message}")
+                )
             }
         }
     }

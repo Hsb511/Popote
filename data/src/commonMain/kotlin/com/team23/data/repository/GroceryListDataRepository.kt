@@ -2,7 +2,6 @@ package com.team23.data.repository
 
 import com.team23.data.datasource.PopoteLocalDataSource
 import com.team23.data.mappers.FullRecipeMapper
-import com.team23.data.models.FullRecipeDataModel
 import com.team23.data.models.GroceryListDataModel
 import com.team23.domain.grocery.model.GroceryDomainModel
 import com.team23.domain.grocery.repository.GroceryListRepository
@@ -11,15 +10,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 internal class GroceryListDataRepository(
-    popoteLocalDataSource: PopoteLocalDataSource,
+    private val popoteLocalDataSource: PopoteLocalDataSource,
     private val fullRecipeMapper: FullRecipeMapper,
 ) : GroceryListRepository {
 
     private val groceryListDao = popoteLocalDataSource.groceryListDao
     private val baseRecipeDao = popoteLocalDataSource.baseRecipeDao
-    private val tagDao = popoteLocalDataSource.tagDao
-    private val ingredientDao = popoteLocalDataSource.ingredientDao
-    private val instructionDao = popoteLocalDataSource.instructionDao
     private val favoriteDao = popoteLocalDataSource.favoriteDao
 
     override suspend fun toggleInGroceryList(recipeId: String): Boolean {
@@ -74,13 +70,7 @@ internal class GroceryListDataRepository(
     override fun isInGroceryList(recipeId: String): Flow<Boolean> = groceryListDao.isStoredFlow(recipeId)
 
     private fun buildFullRecipeDomainModel(recipeId: String, favoriteRecipeIds: List<String>) =
-        baseRecipeDao.findBaseRecipeById(recipeId)?.let { baseRecipe ->
-            val fullRecipeDataModel = FullRecipeDataModel(
-                recipe = baseRecipe,
-                tags = tagDao.getTagsByRecipeId(recipeId),
-                ingredients = ingredientDao.getAllByRecipeId(recipeId),
-                instructions = instructionDao.getAllByRecipeId(recipeId),
-            )
+        popoteLocalDataSource.getFullRecipeById(recipeId)?.let { fullRecipeDataModel ->
             fullRecipeMapper.toFullRecipeDomainModel(fullRecipeDataModel).copy(
                 isFavorite = recipeId in favoriteRecipeIds,
                 isInGroceryList = true,

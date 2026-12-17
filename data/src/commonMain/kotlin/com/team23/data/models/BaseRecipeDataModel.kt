@@ -10,4 +10,5 @@ data class BaseRecipeDataModel(
 	val lastTitle: String,
 	val isSourceLocal: Boolean,
 	val isTemporary: Boolean,
+	val needsRefresh: Boolean = false,
 )

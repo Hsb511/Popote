@@ -50,7 +50,8 @@ CREATE TABLE BaseRecipeDataModel(
     instructionTitle TEXT NOT NULL,
     lastTitle TEXT NOT NULL,
     isSourceLocal INTEGER NOT NULL,
-    isTemporary INTEGER NOT NULL
+    isTemporary INTEGER NOT NULL,
+    needsRefresh INTEGER NOT NULL DEFAULT 0
 );
 
 

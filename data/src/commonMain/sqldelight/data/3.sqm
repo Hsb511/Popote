@@ -1,0 +1,13 @@
+ALTER TABLE BaseRecipeDataModel ADD COLUMN needsRefresh INTEGER NOT NULL DEFAULT 0;
+
+-- Keep suspect downloads available offline until they can be replaced from the source.
+UPDATE BaseRecipeDataModel SET needsRefresh = 1
+WHERE isSourceLocal = 0 AND isTemporary = 0 AND (
+    href IN (
+        SELECT recipeId FROM IngredientDataModel
+        GROUP BY recipeId, label, quantity, unit HAVING COUNT(*) > 1
+    ) OR href IN (
+        SELECT recipeId FROM InstructionDataModel
+        GROUP BY recipeId, order_ HAVING COUNT(*) > 1
+    )
+);

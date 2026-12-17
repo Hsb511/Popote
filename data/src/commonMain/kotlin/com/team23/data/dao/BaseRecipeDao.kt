@@ -34,6 +34,7 @@ internal class BaseRecipeDao(
         lastTitle = lastTitle,
         isSourceLocal = isSourceLocal.toLong(),
         isTemporary = isTemporary.toLong(),
+        needsRefresh = needsRefresh.toLong(),
     )
 
     private fun data.BaseRecipeDataModel.toDataModel() = BaseRecipeDataModel(
@@ -46,5 +47,6 @@ internal class BaseRecipeDao(
         lastTitle = lastTitle,
         isSourceLocal = isSourceLocal.toBoolean(),
         isTemporary = isTemporary.toBoolean(),
+        needsRefresh = needsRefresh.toBoolean(),
     )
 }

@@ -1,6 +1,5 @@
 package com.team23.data.repository
 
-import com.fleeksoft.ksoup.select.Elements
 import com.team23.data.datasource.PopoteLocalDataSource
 import com.team23.data.datasource.PopoteWebsiteDataSource
 import com.team23.data.mappers.FullRecipeMapper
@@ -14,11 +13,15 @@ import com.team23.data.parsers.SummarizedRecipeParser
 import com.team23.domain.recipe.model.RecipeDomainModel
 import com.team23.domain.recipe.repository.RecipeRepository
 import com.team23.domain.recipe.usecase.TEMP_RECIPE_ID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 internal class RecipeDataRepository(
-    popoteLocalDataSource: PopoteLocalDataSource,
+    private val popoteLocalDataSource: PopoteLocalDataSource,
     private val popoteWebsiteDataSource: PopoteWebsiteDataSource,
     private val summarizedRecipeParser: SummarizedRecipeParser,
     private val summarizedRecipeMapper: SummarizedRecipeMapper,
@@ -34,6 +37,7 @@ internal class RecipeDataRepository(
     private val instructionDao = popoteLocalDataSource.instructionDao
     private val summarizedRecipeDao = popoteLocalDataSource.summarizedRecipeDao
     private val tagDao = popoteLocalDataSource.tagDao
+    private val loadingRecipeIds = MutableStateFlow(emptySet<String>())
 
     override suspend fun getAllSummarizedRecipes(): List<RecipeDomainModel.Summarized> {
         val summarizedRecipeDataModels = summarizedRecipeDao.getAll()
@@ -63,15 +67,36 @@ internal class RecipeDataRepository(
     }
 
     override suspend fun loadFullRecipeByIdFromNeuracrIfNeeded(recipeId: String) {
-        if (baseRecipeDao.findBaseRecipeById(recipeId) == null) {
-            val rawRecipe: Elements = popoteWebsiteDataSource.getRecipeById(recipeId)
-            val fullRecipeDataModel = fullRecipeParser.toFullRecipeDataModel(recipeId, rawRecipe)
-            insertOrReplaceFullRecipe(fullRecipeDataModel)
+        // Home prefetch and the detail screen can request the same recipe concurrently.
+        while (true) {
+            val active = loadingRecipeIds.first { recipeId !in it }
+            if (loadingRecipeIds.compareAndSet(active, active + recipeId)) break
+        }
+        try {
+            val cached = baseRecipeDao.findBaseRecipeById(recipeId)
+            if (cached?.needsRefresh == false) return
+
+            val recipe = try {
+                val rawRecipe = popoteWebsiteDataSource.getRecipeById(recipeId)
+                fullRecipeParser.toFullRecipeDataModel(recipeId, rawRecipe)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (cached != null) return
+                throw e
+            }
+            popoteLocalDataSource.transaction {
+                if (baseRecipeDao.findBaseRecipeById(recipeId)?.needsRefresh != false) {
+                    replaceFullRecipe(recipe)
+                }
+            }
+        } finally {
+            loadingRecipeIds.update { it - recipeId }
         }
     }
 
     override suspend fun getFullRecipeById(recipeId: String): RecipeDomainModel.Full? =
-        getFullDataRecipeById(recipeId)?.let { fullRecipe ->
+        popoteLocalDataSource.getFullRecipeById(recipeId)?.let { fullRecipe ->
             fullRecipeMapper.toFullRecipeDomainModel(fullRecipe).copy(
                 isFavorite = favoriteDao.isStored(recipeId),
                 isInGroceryList = groceryListDao.isStored(recipeId),
@@ -85,40 +110,35 @@ internal class RecipeDataRepository(
 
     override suspend fun updateRecipe(recipe: RecipeDomainModel.Full) {
         val fullRecipeDataModel = fullRecipeMapper.toFullRecipeDataModel(recipe)
-        val recipeId = fullRecipeDataModel.recipe.href
-
-        deleteDataByRecipeId(recipeId)
-        insertOrReplaceFullRecipe(fullRecipeDataModel)
+        popoteLocalDataSource.transaction { replaceFullRecipe(fullRecipeDataModel) }
     }
 
-    override suspend fun saveRecipe(recipeId: String) {
+    override suspend fun saveRecipe(recipeId: String) = popoteLocalDataSource.transaction {
         val recipeToSave =
-            setRecipeIdAndIsTemp(getFullDataRecipeById(TEMP_RECIPE_ID), recipeId, false)
+            setRecipeIdAndIsTemp(popoteLocalDataSource.getFullRecipeById(TEMP_RECIPE_ID), recipeId, false)
+                ?: return@transaction
 
         deleteDataByRecipeId(TEMP_RECIPE_ID)
         baseRecipeDao.deleteByRecipeId(TEMP_RECIPE_ID)
 
-        recipeToSave?.let { recipe ->
-            insertOrReplaceFullRecipe(recipe)
-            summarizedRecipeDao.insertAll(
-                SummarizedRecipeDataModel(
-                    href = recipe.recipe.href,
-                    imgSrc = recipe.recipe.imgSrc,
-                    title = recipe.recipe.title,
-                )
+        replaceFullRecipe(recipeToSave)
+        summarizedRecipeDao.insertAll(
+            SummarizedRecipeDataModel(
+                href = recipeToSave.recipe.href,
+                imgSrc = recipeToSave.recipe.imgSrc,
+                title = recipeToSave.recipe.title,
             )
-        }
+        )
     }
 
-    override suspend fun setRecipeBackToTemp(recipeId: String) {
-        val recipe = setRecipeIdAndIsTemp(getFullDataRecipeById(recipeId), TEMP_RECIPE_ID, true)
-        recipe?.let {
-            insertOrReplaceFullRecipe(recipe)
-            summarizedRecipeDao.deleteByRecipeId(recipeId)
-        }
+    override suspend fun setRecipeBackToTemp(recipeId: String) = popoteLocalDataSource.transaction {
+        val recipe = setRecipeIdAndIsTemp(popoteLocalDataSource.getFullRecipeById(recipeId), TEMP_RECIPE_ID, true)
+            ?: return@transaction
+        replaceFullRecipe(recipe)
+        summarizedRecipeDao.deleteByRecipeId(recipeId)
     }
 
-    override suspend fun deleteRecipe(recipeId: String) {
+    override suspend fun deleteRecipe(recipeId: String) = popoteLocalDataSource.transaction {
         deleteDataByRecipeId(recipeId)
         baseRecipeDao.deleteByRecipeId(recipeId)
         summarizedRecipeDao.deleteByRecipeId(recipeId)
@@ -128,7 +148,8 @@ internal class RecipeDataRepository(
         .map { subtitle -> subtitleMapper.toAuthorDomainModel(subtitle) }
         .distinct()
 
-    private fun insertOrReplaceFullRecipe(fullRecipeDataModel: FullRecipeDataModel) {
+    private fun replaceFullRecipe(fullRecipeDataModel: FullRecipeDataModel) {
+        deleteDataByRecipeId(fullRecipeDataModel.recipe.href)
         baseRecipeDao.insertOrReplace(fullRecipeDataModel.recipe)
         tagDao.insertOrReplace(fullRecipeDataModel.tags)
         ingredientDao.insertOrReplace(fullRecipeDataModel.ingredients)
@@ -140,16 +161,6 @@ internal class RecipeDataRepository(
         ingredientDao.deleteAllByRecipeId(recipeId)
         instructionDao.deleteAllByRecipeId(recipeId)
     }
-
-    private fun getFullDataRecipeById(recipeId: String): FullRecipeDataModel? =
-        baseRecipeDao.findBaseRecipeById(recipeId)?.let { baseRecipe ->
-            FullRecipeDataModel(
-                recipe = baseRecipe,
-                tags = tagDao.getTagsByRecipeId(recipeId),
-                ingredients = ingredientDao.getAllByRecipeId(recipeId),
-                instructions = instructionDao.getAllByRecipeId(recipeId),
-            )
-        }
 
     private fun enrichWithFavoriteAndGroceryList(recipe: RecipeDomainModel.Summarized) =
         recipe.copy(

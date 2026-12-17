@@ -2,6 +2,7 @@ package com.team23.view.navigation.screen
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
@@ -47,7 +48,9 @@ private fun RecipeComposeScreen(
     val appNavigator = koinInject<AppNavigator>()
     val navigator = LocalNavigator.currentOrThrow
 
-    recipeViewModel.getRecipe(cleanRecipeId)
+    LaunchedEffect(recipeViewModel, cleanRecipeId) {
+        recipeViewModel.getRecipe(cleanRecipeId)
+    }
 
     title.value = null
     when (val recipeUiState = recipeViewModel.uiState.collectAsState().value) {

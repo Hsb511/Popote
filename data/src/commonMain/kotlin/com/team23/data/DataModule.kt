@@ -1,5 +1,6 @@
 package com.team23.data
 
+import com.team23.data.datasource.DatabaseDriverFactory
 import com.team23.data.datasource.PopoteLocalDataSource
 import com.team23.data.datasource.PopoteWebsiteDataSource
 import com.team23.data.mappers.DateMapper
@@ -34,6 +35,7 @@ import com.team23.domain.preference.repository.PreferenceRepository
 import com.team23.domain.recipe.repository.RecipeRepository
 import com.team23.domain.tag.repository.TagRepository
 import com.team23.domain.user.repository.UserRepository
+import data.AppDatabase
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import org.koin.core.module.Module
@@ -47,6 +49,7 @@ val dataModule = module {
     factory { CIO.create() }
     factory { HttpClientFactory(get()) }
     single { provideHttpClient(get()) }
+    single { AppDatabase(get<DatabaseDriverFactory>().createDriver()) }
     singleOf(::PopoteLocalDataSource)
     factory { PopoteWebsiteDataSource(get()) }
 

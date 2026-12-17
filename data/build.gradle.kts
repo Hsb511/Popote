@@ -50,6 +50,11 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.koin.test)
         }
+        androidUnitTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.ktor.client.mock)
+            implementation(libs.sql.delight.sqlite)
+        }
     }
 }
 
@@ -66,7 +71,7 @@ sqldelight {
     databases {
         create("AppDatabase") {
             packageName.set("data")
-            version = 3
+            version = 4
         }
     }
 }
