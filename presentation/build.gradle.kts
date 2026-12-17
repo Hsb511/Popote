@@ -64,4 +64,12 @@ android {
     defaultConfig {
         minSdk = 23
     }
+    sourceSets["main"].resources.srcDirs("src/commonMain/resources")
+    sourceSets["main"].res.srcDirs("src/commonMain/resources")
+}
+
+compose.resources {
+    publicResClass = false
+    packageOfResClass = "com.team23.presentation"
+    generateResClass = auto
 }

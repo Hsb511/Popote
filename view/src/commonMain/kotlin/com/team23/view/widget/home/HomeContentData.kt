@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import com.team23.neuracrsrecipes.model.action.CellAction
 import com.team23.neuracrsrecipes.model.action.HomeAction
 import com.team23.neuracrsrecipes.model.property.DisplayType
-import com.team23.neuracrsrecipes.model.uimodel.PromotedLaneUiModel
 import com.team23.neuracrsrecipes.model.uistate.HomeUiState
 import com.team23.view.Res
 import com.team23.view.ds.cell.Cell
@@ -33,12 +32,8 @@ import com.team23.view.extension.getCurrentScreenHeight
 import com.team23.view.extension.getCurrentScreenWidth
 import com.team23.view.extension.horizontalGutterPadding
 import com.team23.view.extension.topScreenHeight
-import com.team23.view.home_seasonal_section_title
 import com.team23.view.home_title
-import com.team23.view.home_vegan_section_title
-import com.team23.view.home_vegetarian_section_title
 import com.team23.view.mapper.RecipeUiMapper
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -98,7 +93,7 @@ fun HomeContentData(
                     }
                 }
                 HomePromotedLane(
-                    title = stringResource(getTitleRes(promotedLane.type)),
+                    title = stringResource(promotedLane.type.title),
                     recipeCellProperties = recipeCellProperties,
                     onAction = onAction,
                     homeRecipeClick = homeRecipeClick,
@@ -157,12 +152,6 @@ private fun getAdaptiveColumns(): Int {
     val horizontalSpacing = 16.dp.value
 
     return ((screenWidthDp - horizontalSpacing) / (minSize + horizontalSpacing)).toInt().coerceAtLeast(1)
-}
-
-private fun getTitleRes(type: PromotedLaneUiModel.Type): StringResource = when(type) {
-    PromotedLaneUiModel.Type.Seasonal -> Res.string.home_seasonal_section_title
-    PromotedLaneUiModel.Type.Vegetarian -> Res.string.home_vegetarian_section_title
-    PromotedLaneUiModel.Type.Vegan -> Res.string.home_vegan_section_title
 }
 
 private val minColumnSize = 250.dp

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- home -->
+    <string name="home_seasonal_section_title">Recettes de saison</string>
+    <string name="home_vegetarian_section_title">Recettes végé</string>
+    <string name="home_vegan_section_title">Recettes véganes</string>
+</resources>
