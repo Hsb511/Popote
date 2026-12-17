@@ -38,6 +38,7 @@ kotlin {
             implementation(libs.voyager.transitions)
         }
         androidMain.dependencies {
+            implementation(libs.ktor.io)
             implementation(compose.uiTooling)
             implementation(libs.androidx.activity.compose)
         }

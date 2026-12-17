@@ -18,6 +18,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ import com.team23.view.extension.horizontalGutterPadding
 import com.team23.view.extension.topScreenHeight
 import com.team23.view.home_title
 import com.team23.view.mapper.RecipeUiMapper
+import io.kamel.image.config.LocalKamelConfig
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -45,6 +47,7 @@ fun HomeContentData(
 ) {
     val refreshState = rememberPullToRefreshState()
     val recipeUiMapper = remember { RecipeUiMapper() }
+    val promotedImageConfig = rememberPromotedImageConfig()
 
     PullToRefreshBox(
         isRefreshing = homeData.isRefreshing,
@@ -88,16 +91,18 @@ fun HomeContentData(
                         recipeUiMapper.toCellProperty(
                             recipe = recipe,
                             displayType = DisplayType.BigCard,
-                            maxHeight = 200.dp,
+                            maxHeight = promotedCardHeight,
                         )
                     }
                 }
-                HomePromotedLane(
-                    title = stringResource(promotedLane.type.title),
-                    recipeCellProperties = recipeCellProperties,
-                    onAction = onAction,
-                    homeRecipeClick = homeRecipeClick,
-                )
+                CompositionLocalProvider(LocalKamelConfig provides promotedImageConfig) {
+                    HomePromotedLane(
+                        title = stringResource(promotedLane.type.title),
+                        recipeCellProperties = recipeCellProperties,
+                        onAction = onAction,
+                        homeRecipeClick = homeRecipeClick,
+                    )
+                }
             }
             item(span = StaggeredGridItemSpan.FullLine) {
                 HomeSectionTitle(

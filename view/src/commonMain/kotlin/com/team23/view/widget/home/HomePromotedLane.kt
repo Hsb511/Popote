@@ -10,12 +10,20 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.team23.neuracrsrecipes.model.action.HomeAction
 import com.team23.neuracrsrecipes.model.property.CellProperty
 import com.team23.view.ds.cell.Cell
 import com.team23.view.extension.horizontalGutterPadding
+import io.kamel.core.config.KamelConfig
+
+internal val promotedCardWidth = 300.dp
+internal val promotedCardHeight = 200.dp
+
+@Composable
+internal expect fun rememberPromotedImageConfig(): KamelConfig
 
 @Composable
 fun HomePromotedLane(
@@ -42,15 +50,17 @@ fun HomePromotedLane(
         ) {
             items(
                 items = recipeCellProperties,
-                key = { recipe -> recipe.id }
-            ) { cellProperty ->
+                key = { recipe -> recipe.id },
+            ) { cell ->
+                val displayedCell = remember(cell) { cell }
+
                 Cell(
-                    cellProperty = cellProperty,
-                    onAction = { action -> handleCellAction(action, cellProperty.id, cellProperty.title, onAction) },
+                    cellProperty = displayedCell,
+                    onAction = { action -> handleCellAction(action, displayedCell.id, displayedCell.title, onAction) },
                     modifier = Modifier
-                        .widthIn(max = 300.dp)
-                        .height(200.dp)
-                        .clickable { homeRecipeClick(cellProperty.id) },
+                        .widthIn(max = promotedCardWidth)
+                        .height(promotedCardHeight)
+                        .clickable { homeRecipeClick(displayedCell.id) },
                 )
             }
         }
