@@ -21,18 +21,22 @@ import com.team23.data.parsers.RecipeParser
 import com.team23.data.parsers.SummarizedRecipeParser
 import com.team23.data.parsers.TagParser
 import com.team23.data.locale_info.LocaleBasedSeasonProvider
+import com.team23.data.locale_info.SystemLocaleProvider
 import com.team23.data.repository.FavoriteDataRepository
 import com.team23.data.repository.GroceryListDataRepository
 import com.team23.data.repository.PreferenceDataRepository
 import com.team23.data.repository.RecipeDataRepository
 import com.team23.data.repository.TagDataRepository
+import com.team23.data.repository.TranslationDataRepository
 import com.team23.data.repository.UserDataRepository
 import com.team23.domain.favorite.repository.FavoriteRepository
 import com.team23.domain.grocery.repository.GroceryListRepository
 import com.team23.domain.locale_info.SeasonProvider
+import com.team23.domain.locale_info.LocaleProvider
 import com.team23.domain.preference.repository.PreferenceRepository
 import com.team23.domain.recipe.repository.RecipeRepository
 import com.team23.domain.tag.repository.TagRepository
+import com.team23.domain.translation.repository.TranslationRepository
 import com.team23.domain.user.repository.UserRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
@@ -53,9 +57,11 @@ val dataModule = module {
     // Repositories
     singleOf(::FavoriteDataRepository) { bind<FavoriteRepository>() }
     singleOf(::LocaleBasedSeasonProvider) { bind<SeasonProvider>() }
+    singleOf(::SystemLocaleProvider) { bind<LocaleProvider>() }
     singleOf(::PreferenceDataRepository) { bind<PreferenceRepository>() }
     singleOf(::RecipeDataRepository) { bind<RecipeRepository>() }
     singleOf(::TagDataRepository) { bind<TagRepository>() }
+    singleOf(::TranslationDataRepository) { bind<TranslationRepository>() }
     singleOf(::UserDataRepository) { bind<UserRepository>() }
     singleOf(::GroceryListDataRepository) { bind<GroceryListRepository>() }
 

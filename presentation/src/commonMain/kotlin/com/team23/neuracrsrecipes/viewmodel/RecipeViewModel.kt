@@ -49,7 +49,7 @@ class RecipeViewModel(
             _uiState.value = RecipeUiState.Error(createErrorUiModel("The recipe link is invalid"))
         } else {
             viewModelScope.launch(Dispatchers.Main) {
-                getFullRecipeByIdUseCase.invoke(sanitizedRecipeId.toUrlRecipeId()).collect { result ->
+                getFullRecipeByIdUseCase.invoke(sanitizedRecipeId.toUrlRecipeId(), translate = true).collect { result ->
                     result.onSuccess { fullRecipe ->
                         val recipeUiModel = recipeUiMapper.toRecipeUiModel(fullRecipe)
                         if (currentServingsAmount.value == 0) {

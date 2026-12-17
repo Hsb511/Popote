@@ -14,6 +14,8 @@ import com.team23.domain.recipe.usecase.SearchSummarizedRecipesUseCase
 import com.team23.domain.recipe.usecase.SetRecipeBackToTempUseCase
 import com.team23.domain.recipe.usecase.UpdateTempRecipeUseCase
 import com.team23.domain.tag.usecase.GetAndSortAllTagsUseCase
+import com.team23.domain.translation.usecase.ResolveTranslationTargetUseCase
+import com.team23.domain.translation.usecase.TranslateRecipeUseCase
 import com.team23.domain.user.usecase.GetExistingNicknamesUseCase
 import com.team23.domain.user.usecase.GetUserNicknameUseCase
 import com.team23.domain.user.usecase.SetUserNicknameUseCase
@@ -36,6 +38,10 @@ val domainModule = module {
     factoryOf(::SetRecipeBackToTempUseCase)
     factoryOf(::UpdateTempRecipeUseCase)
     factoryOf(::GetGroceryListUseCase)
+
+    // Translation
+    factoryOf(::ResolveTranslationTargetUseCase)
+    factoryOf(::TranslateRecipeUseCase)
 
     // Search
     factoryOf(::SearchSummarizedRecipesUseCase)
