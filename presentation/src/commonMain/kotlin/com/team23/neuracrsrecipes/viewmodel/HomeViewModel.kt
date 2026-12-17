@@ -74,7 +74,7 @@ class HomeViewModel(
                         )
                     }
                     recipes.forEach { recipe ->
-                        getFullRecipeByIdUseCase.invoke(recipe.id).firstOrNull()?.getOrNull()?.let { fullRecipe ->
+                        getFullRecipeByIdUseCase.invoke(recipe.id, translate = false).firstOrNull()?.getOrNull()?.let { fullRecipe ->
                             val currentState = _uiState.value
                             if (currentState is HomeUiState.Data) {
                                 withContext(Dispatchers.Main) {

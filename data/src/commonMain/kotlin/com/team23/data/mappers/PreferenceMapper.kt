@@ -4,6 +4,7 @@ import com.team23.data.models.PreferenceDataModel
 import com.team23.data.models.PreferenceLabel.DISPLAY_TYPE
 import com.team23.data.models.PreferenceLabel.TRANSLATION
 import com.team23.domain.preference.model.PreferenceDomainModel
+import com.team23.domain.preference.model.SupportedLocale
 
 class PreferenceMapper {
 	fun toDomainDisplayType(preferenceValue: Int) = when (preferenceValue) {
@@ -25,13 +26,13 @@ class PreferenceMapper {
 	fun toDomainTranslation(preferenceValue: Int): PreferenceDomainModel.Translation =
 		when (preferenceValue) {
 			1 -> PreferenceDomainModel.Translation.WithLocale(
-				PreferenceDomainModel.Translation.WithLocale.Locale.Device
+				SupportedLocale.Device
 			)
 			2 -> PreferenceDomainModel.Translation.WithLocale(
-				PreferenceDomainModel.Translation.WithLocale.Locale.English
+				SupportedLocale.English
 			)
 			3 -> PreferenceDomainModel.Translation.WithLocale(
-				PreferenceDomainModel.Translation.WithLocale.Locale.French
+				SupportedLocale.French
 			)
 			else -> PreferenceDomainModel.Translation.Raw
 		}
@@ -41,9 +42,9 @@ class PreferenceMapper {
 		value = when (translation) {
 			PreferenceDomainModel.Translation.Raw -> 0
 			is PreferenceDomainModel.Translation.WithLocale -> when (translation.locale) {
-				PreferenceDomainModel.Translation.WithLocale.Locale.Device -> 1
-				PreferenceDomainModel.Translation.WithLocale.Locale.English -> 2
-				PreferenceDomainModel.Translation.WithLocale.Locale.French -> 3
+				SupportedLocale.Device -> 1
+				SupportedLocale.English -> 2
+				SupportedLocale.French -> 3
 			}
 		}
 	)
