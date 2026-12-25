@@ -51,6 +51,7 @@ sealed class RecipeDomainModel(
         val instructions: List<InstructionDomainModel>,
         val endingText: String,
         val sections: List<SectionDomainModel>,
+        val isTranslated: Boolean = false,
     ) : RecipeDomainModel(
         id = id,
         title = title,

@@ -27,6 +27,12 @@
     <!-- recipe -->
     <string name="recipe_written_by">Written by</string>
     <string name="recipe_date_written_by">%1$s - Written by</string>
+    <string name="recipe_translate_button_content_description">Translate</string>
+    <string name="recipe_translate_dialog_title">Automatic Translation</string>
+    <string name="recipe_translate_dialog_active_body">This recipe has been automatically translated with "ML Kit", you can change the language or globally disable it in the settings.\n\nDo you want to see the recipe in its original language: %1$s ?</string>
+    <string name="recipe_translate_dialog_inactive_body">You have disabled automatic translation for this recipe.\n\nDo you want to reactivate it?</string>
+    <string name="recipe_translate_dialog_confirm">Yes</string>
+    <string name="recipe_translate_dialog_cancel">No</string>
     <string name="drawer_version">v%1$s</string>
     <string name="recipe_ingredients_title">Ingredients</string>
     <string name="recipe_number_of_servings">servings</string>

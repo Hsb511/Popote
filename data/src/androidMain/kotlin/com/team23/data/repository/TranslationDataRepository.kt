@@ -68,7 +68,8 @@ internal class TranslationDataRepository : TranslationRepository {
         return try {
             Translation.getClient(options).use { translator ->
                 translator.downloadModelIfNeeded().await()
-                translateFields(fullRecipe, fullRecipe.language, target) { translator.translate(it).await() }
+                val translatedRecipe = translateFields(fullRecipe, fullRecipe.language, target) { translator.translate(it).await() }
+                translatedRecipe.copy(isTranslated = true)
             }
         } catch (_: MlKitException) {
             // The original recipe is still usable if the model is unavailable offline.

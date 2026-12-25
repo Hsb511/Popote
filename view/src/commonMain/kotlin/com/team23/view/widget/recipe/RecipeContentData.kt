@@ -64,11 +64,11 @@ fun RecipeContentData(
     currentServingsAmount: String,
     scrollState: ScrollState,
     heightToBeFaded: MutableState<Float>,
+    modifier: Modifier = Modifier,
     onTagClicked: (String) -> Unit,
     onUpdateLocalRecipe: () -> Unit,
     onDeleteLocalRecipe: () -> Unit,
     onAction: (RecipeAction) -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         floatingActionButton = {
@@ -111,10 +111,10 @@ fun RecipeContentData(
                         heightToBeFaded.value = layoutCoordinates.positionInRoot().y
                     }
                 )
-                Text(
-                    text = with(recipeUiModel) { "$date - ${stringResource(Res.string.recipe_written_by)} $author" },
-                    style = MaterialTheme.typography.labelLarge,
+                RecipeDescription(
+                    recipeUiModel = recipeUiModel,
                 )
+
                 RecipeTagsSection(
                     tags = recipeUiModel.tags,
                     onTagClicked = onTagClicked,
@@ -229,6 +229,31 @@ fun RecipeContentData(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun RecipeDescription(
+    recipeUiModel: RecipeUiModel,
+) {
+    Row(
+        modifier = Modifier.height(24.dp)
+    ) {
+        Text(
+            text = with(recipeUiModel) { "$date - ${stringResource(Res.string.recipe_written_by)} $author" },
+            style = MaterialTheme.typography.labelLarge,
+        )
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        if (recipeUiModel.isTranslated) {
+            RecipeTranslateButton(
+                isActive = recipeUiModel.isTranslationActive,
+                recipeLanguage = recipeUiModel.languageDisplayName,
+                onTranslate = { /* TODO: Implement translation toggle */ },
+                modifier = Modifier.offset(x = 8.dp)
+            )
         }
     }
 }

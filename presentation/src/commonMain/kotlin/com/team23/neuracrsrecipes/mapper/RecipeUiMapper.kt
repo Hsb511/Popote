@@ -4,6 +4,7 @@ import com.team23.domain.recipe.model.LanguageDomainModel
 import com.team23.domain.recipe.model.RecipeDomainModel
 import com.team23.domain.recipe.model.RecipeDomainModel.Source
 import com.team23.domain.recipe.model.TagDomainModel
+import com.team23.neuracrsrecipes.extension.getLanguageDisplayName
 import com.team23.neuracrsrecipes.extension.getLocalLanguage
 import com.team23.neuracrsrecipes.model.property.FlagProperty
 import com.team23.neuracrsrecipes.model.uimodel.RecipeUiModel
@@ -25,6 +26,7 @@ class RecipeUiMapper(
 			author = author,
 			tags = tagUiMapper.toTagUiModels(tags),
 			image = imageUiMapper.toImageProperty(imageUrl, null),
+			languageDisplayName = getLanguageDisplayName(language.code),
 			ingredients = ingredientUiMapper.toIngredientUiModels(ingredients),
 			defaultServingsAmount = servingsNumber,
 			instructions = instructionUiMapper.toInstructionUiModels(instructions),
@@ -33,6 +35,7 @@ class RecipeUiMapper(
 			isFavorite = isFavorite,
 			isLocallySaved = source is Source.Local.Saved,
 			isInGroceryList = isInGroceryList,
+			isTranslated = isTranslated,
 		)
 	}
 

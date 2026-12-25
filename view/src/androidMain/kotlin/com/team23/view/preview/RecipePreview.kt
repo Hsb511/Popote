@@ -137,6 +137,7 @@ fun RecipeContentDataPreview() {
                 defaultServingsAmount = 4,
                 description = "description",
                 conclusion = "conclusion",
+                languageDisplayName = "English",
                 ingredients = ingredientsPreviewSamples,
                 instructions = listOf(
                     InstructionUiModel(1, "Boil some water in a pot"),

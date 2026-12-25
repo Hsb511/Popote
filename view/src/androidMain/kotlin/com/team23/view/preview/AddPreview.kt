@@ -85,6 +85,7 @@ fun AddScreenPreview() {
                     author = "sed",
                     tags = listOf("a", "b", "cccc").map { TagUiModel.Label(it) },
                     image = resourceImagePreviewSample,
+                    languageDisplayName = "English",
                     ingredients = listOf(),
                     instructions = listOf(),
                     defaultServingsAmount = 5231,

@@ -9,6 +9,7 @@ data class RecipeUiModel(
     val author: String,
     val tags: List<TagUiModel>,
     val image: ImageProperty,
+    val languageDisplayName: String,
     val ingredients: List<IngredientUiModel>,
     val instructions: List<InstructionUiModel>,
     val defaultServingsAmount: Int,
@@ -17,4 +18,6 @@ data class RecipeUiModel(
     val isFavorite: Boolean,
     val isLocallySaved: Boolean,
     val isInGroceryList: Boolean,
+    val isTranslated: Boolean = false,
+    val isTranslationActive: Boolean = true,
 )

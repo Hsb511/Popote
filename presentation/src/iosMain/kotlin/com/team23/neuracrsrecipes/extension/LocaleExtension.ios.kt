@@ -10,3 +10,7 @@ actual fun getLocalLanguage(): String = NSLocale.currentLocale.languageCode
 actual fun getLocalLanguageDisplayName(): String = NSLocale.currentLocale
     .displayNameForKey(NSLocaleLanguageCode, NSLocale.currentLocale.languageCode)
     ?: NSLocale.currentLocale.languageCode
+
+actual fun getLanguageDisplayName(languageCode: String): String = NSLocale.currentLocale
+    .displayNameForKey(NSLocaleLanguageCode, languageCode)
+    ?: languageCode
