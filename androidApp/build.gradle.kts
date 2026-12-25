@@ -6,7 +6,7 @@ plugins {
 }
 
 val majorVersion = 2
-val minorVersion = 3
+val minorVersion = 4
 val fixVersion = 0
 
 android {
