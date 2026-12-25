@@ -3,6 +3,7 @@ package com.team23.view.widget.drawer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -20,11 +21,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.team23.neuracrsrecipes.model.uimodel.TranslationPreferencesUiModel
 import com.team23.view.Res
 import com.team23.view.dialog_confirm
 import com.team23.view.dialog_dismiss
+import com.team23.view.drawer_translation_description
 import com.team23.view.drawer_translation_device
 import com.team23.view.drawer_translation_disabled
 import com.team23.view.drawer_translation_enabled
@@ -97,6 +100,14 @@ private fun TranslationPreferencesDialog(
         title = { Text(text = stringResource(Res.string.drawer_translation_title)) },
         text = {
             Column {
+
+                Text(
+                    text = stringResource(Res.string.drawer_translation_description),
+                    textAlign = TextAlign.Justify,
+                )
+
+                Spacer(modifier = Modifier.padding(vertical = 8.dp))
+
                 TranslationPreferencesUiModel.entries
                     .filterNot { option ->
                         (option == TranslationPreferencesUiModel.English && deviceLanguageCode == "en") ||

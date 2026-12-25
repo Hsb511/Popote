@@ -77,6 +77,7 @@
     <string name="drawer_dialog_text">Il sera utilisé comme nom d'auteur sur les recettes que vous ajouterez sur votre téléphone et que vous pourrez partager plus tard.</string>
     <string name="drawer_dialog_placeholder">Pseudo</string>
     <string name="drawer_translation_title">Traduction des recettes</string>
+    <string name="drawer_translation_description">La traduction automatique est générée par "ML Kit", un outil développé par Google, utilisé par Google Traduction, mais qui se fait localement sans envoi de données sur Internet.\nLes traductions ne sont pas parfaites, si vous remarquez des erreurs, n'hésitez pas à envoyer un mail à hsb50101@gmail.com.</string>
     <string name="drawer_translation_disabled">Traduction automatique désactivée</string>
     <string name="drawer_translation_enabled">Traduire automatiquement en : %1$s</string>
     <string name="drawer_translation_none">Aucune traduction</string>
