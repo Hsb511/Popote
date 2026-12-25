@@ -14,7 +14,7 @@ android {
     compileSdk = 37
     defaultConfig {
         applicationId = "com.team23.neuracrsrecipes"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 37
         versionCode = majorVersion * 10000 + minorVersion * 100 + fixVersion
         versionName = "$majorVersion.$minorVersion.$fixVersion"

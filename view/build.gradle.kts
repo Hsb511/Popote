@@ -59,7 +59,7 @@ android {
     namespace = "com.team23.view"
     compileSdk = 35
     defaultConfig {
-        minSdk = 23
+        minSdk = 24
     }
     sourceSets["main"].resources.srcDirs("src/commonMain/resources")
     sourceSets["main"].res.srcDirs("src/commonMain/resources")
