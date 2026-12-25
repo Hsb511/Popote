@@ -35,7 +35,7 @@ internal fun RecipeTranslateButton(
     isActive: Boolean,
     recipeLanguage: String,
     modifier: Modifier = Modifier,
-    onTranslate: (Boolean) -> Unit = {},
+    toggleTranslation: (Boolean) -> Unit = {},
 ) {
 
     var isDialogVisible by remember { mutableStateOf(false) }
@@ -60,7 +60,7 @@ internal fun RecipeTranslateButton(
             isActive = isActive,
             originalLanguage = recipeLanguage,
             onDismiss = { isDialogVisible = false },
-            onConfirm = { onTranslate(isActive) },
+            onConfirm = { toggleTranslation(isActive) },
         )
     }
 }

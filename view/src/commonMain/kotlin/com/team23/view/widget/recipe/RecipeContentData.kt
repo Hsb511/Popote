@@ -113,6 +113,7 @@ fun RecipeContentData(
                 )
                 RecipeDescription(
                     recipeUiModel = recipeUiModel,
+                    toggleTranslation = { isActive -> onAction(RecipeAction.ToggleTranslation(isActive)) },
                 )
 
                 RecipeTagsSection(
@@ -236,6 +237,7 @@ fun RecipeContentData(
 @Composable
 private fun RecipeDescription(
     recipeUiModel: RecipeUiModel,
+    toggleTranslation: (Boolean) -> Unit,
 ) {
     Row(
         modifier = Modifier.height(24.dp)
@@ -251,7 +253,7 @@ private fun RecipeDescription(
             RecipeTranslateButton(
                 isActive = recipeUiModel.isTranslationActive,
                 recipeLanguage = recipeUiModel.languageDisplayName,
-                onTranslate = { /* TODO: Implement translation toggle */ },
+                toggleTranslation = toggleTranslation,
                 modifier = Modifier.offset(x = 8.dp)
             )
         }

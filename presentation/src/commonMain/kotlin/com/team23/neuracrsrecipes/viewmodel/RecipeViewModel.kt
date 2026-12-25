@@ -6,6 +6,7 @@ import com.team23.domain.grocery.repository.GroceryListRepository
 import com.team23.domain.recipe.usecase.DeleteRecipeUseCase
 import com.team23.domain.recipe.usecase.GetFullRecipeByIdUseCase
 import com.team23.domain.recipe.usecase.SetRecipeBackToTempUseCase
+import com.team23.neuracrsrecipes.extension.toCleanRecipeId
 import com.team23.neuracrsrecipes.extension.toReadableQuantity
 import com.team23.neuracrsrecipes.extension.toUrlRecipeId
 import com.team23.neuracrsrecipes.handler.SnackbarHandler
@@ -44,7 +45,7 @@ class RecipeViewModel(
     val currentServingsAmount = mutableStateOf(0)
     private lateinit var defaultIngredients: List<IngredientUiModel>
 
-    suspend fun getRecipe(sanitizedRecipeId: String?) {
+    suspend fun getRecipe(sanitizedRecipeId: String?, wasTranslated: Boolean = false, translate: Boolean = true) {
         if (sanitizedRecipeId == null) {
             _uiState.value = RecipeUiState.Error(createErrorUiModel("The recipe link is invalid"))
             return
@@ -52,14 +53,17 @@ class RecipeViewModel(
 
         _uiState.value = RecipeUiState.Loading
         currentServingsAmount.value = 0
-        getFullRecipeByIdUseCase.invoke(sanitizedRecipeId.toUrlRecipeId()).collect { result ->
+        getFullRecipeByIdUseCase.invoke(sanitizedRecipeId.toUrlRecipeId(), translate).collect { result ->
             result.onSuccess { fullRecipe ->
                 val recipeUiModel = recipeUiMapper.toRecipeUiModel(fullRecipe)
                 if (currentServingsAmount.value == 0) {
                     currentServingsAmount.value = recipeUiModel.defaultServingsAmount
                 }
                 defaultIngredients = recipeUiModel.ingredients
-                _uiState.value = RecipeUiState.Data(recipeUiModel)
+                _uiState.value = RecipeUiState.Data(recipeUiModel.copy(
+                    isTranslated = recipeUiModel.isTranslated || wasTranslated,
+                    isTranslationActive = translate,
+                ))
             }.onFailure {
                 _uiState.value = RecipeUiState.Error(
                     createErrorUiModel("${it.getScopeName()} ${it.message}")
@@ -76,6 +80,7 @@ class RecipeViewModel(
             is RecipeAction.ToggleFavorite -> favoriteClick(action.recipe)
             is RecipeAction.UpdateServingsAmount -> updateRecipeData(action.newAmount)
             is RecipeAction.ToggleGroceryList -> toggleGroceryList(action.recipe)
+            is RecipeAction.ToggleTranslation -> toggleTranslation(action.isActive)
         }
     }
 
@@ -188,4 +193,16 @@ class RecipeViewModel(
         message = message,
         redirectToWebsite = { uiActionHandler.handle(UiAction.RedirectToWebsite) },
     )
+
+    private fun toggleTranslation(isActive: Boolean) {
+        val currentState = _uiState.value as? RecipeUiState.Data ?: return
+
+        viewModelScope.launch {
+            getRecipe(
+                sanitizedRecipeId = currentState.recipe.id.toCleanRecipeId(),
+                wasTranslated = true,
+                translate = !isActive,
+            )
+        }
+    }
 }
