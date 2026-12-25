@@ -15,6 +15,38 @@ import java.util.Locale
 internal class TranslationDataRepository : TranslationRepository {
 
     override suspend fun translate(
+        summarizedRecipe: RecipeDomainModel.Summarized,
+        locale: SupportedLocale
+    ): RecipeDomainModel.Summarized {
+        val source = when (summarizedRecipe.language) {
+            LanguageDomainModel.ENGLISH -> TranslateLanguage.ENGLISH
+            LanguageDomainModel.FRENCH -> TranslateLanguage.FRENCH
+        }
+        val target = when (locale) {
+            SupportedLocale.English -> TranslateLanguage.ENGLISH
+            SupportedLocale.French -> TranslateLanguage.FRENCH
+            SupportedLocale.Device -> TranslateLanguage.fromLanguageTag(Locale.getDefault().language)
+        }
+        if (target == null || target == source) return summarizedRecipe
+
+        val options = TranslatorOptions.Builder()
+            .setSourceLanguage(source)
+            .setTargetLanguage(target)
+            .build()
+
+        return try {
+            Translation.getClient(options).use { translator ->
+                translator.downloadModelIfNeeded().await()
+                val translatedTitle = translator.translate(summarizedRecipe.title).await()
+                summarizedRecipe.copy(title = translatedTitle)
+            }
+        } catch (_: MlKitException) {
+            // The original recipe is still usable if the model is unavailable offline.
+            summarizedRecipe
+        }
+    }
+
+    override suspend fun translate(
         fullRecipe: RecipeDomainModel.Full,
         locale: SupportedLocale
     ): RecipeDomainModel.Full {

@@ -31,7 +31,10 @@ class GroceryListViewModel(
 ) {
 
     val uiState: StateFlow<GroceryListUiModel> =
-        combine(getGroceryListUseCase.invoke(), groceryListRepository.getExcludedIngredientIds()) { groceryList, excludedIngredientIds ->
+        combine(
+            getGroceryListUseCase.invoke(),
+            groceryListRepository.getExcludedIngredientIds(),
+        ) { groceryList, excludedIngredientIds ->
             groceryListUiMapper.toUiModel(groceryList, excludedIngredientIds)
         }.stateIn(
             scope = viewModelScope,
