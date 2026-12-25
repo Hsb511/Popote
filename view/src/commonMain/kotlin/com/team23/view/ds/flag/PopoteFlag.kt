@@ -22,6 +22,7 @@ fun PopoteFlag(
         FlagProperty.LEBANESE -> LebaneseFlag(modifier)
         FlagProperty.PUERTO_RICAN -> PuertoRicanFlag(modifier)
         FlagProperty.NORMAN -> NormanFlag(modifier)
+        FlagProperty.SOUTH_KOREAN -> SouthKoreanFlag(modifier)
         FlagProperty.THAI -> ThaiFlag(modifier)
         FlagProperty.TURKISH -> TurkishFlag(modifier)
         FlagProperty.UK_US -> UkUsFlag(modifier)

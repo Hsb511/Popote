@@ -18,4 +18,5 @@ enum class FlagProperty {
     GREEK,
     CUBAN,
     PUERTO_RICAN,
+    SOUTH_KOREAN,
 }

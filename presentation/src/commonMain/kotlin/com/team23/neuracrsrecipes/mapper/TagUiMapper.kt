@@ -36,6 +36,7 @@ class TagUiMapper {
             TagDomainModel.Region.LEBANESE -> FlagProperty.LEBANESE
             TagDomainModel.Region.NORMAN -> FlagProperty.NORMAN
             TagDomainModel.Region.PUERTO_RICAN -> FlagProperty.PUERTO_RICAN
+            TagDomainModel.Region.SOUTH_KOREAN -> FlagProperty.SOUTH_KOREAN
             TagDomainModel.Region.THAI -> FlagProperty.THAI
             TagDomainModel.Region.TURKISH -> FlagProperty.TURKISH
         }

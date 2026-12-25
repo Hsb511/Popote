@@ -83,6 +83,7 @@ private val tagCuisineRegion: Map<String, TagDomainModel.Region> = mapOf(
     "hungarian" to TagDomainModel.Region.HUNGARIAN,
     "indian" to TagDomainModel.Region.INDIAN,
     "italian" to TagDomainModel.Region.ITALIAN,
+    "korean" to TagDomainModel.Region.SOUTH_KOREAN,
     "lebanese" to TagDomainModel.Region.LEBANESE,
     "norman" to TagDomainModel.Region.NORMAN,
     "puerto-rican" to TagDomainModel.Region.PUERTO_RICAN,

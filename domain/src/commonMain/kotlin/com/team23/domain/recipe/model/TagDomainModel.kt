@@ -25,6 +25,7 @@ sealed interface TagDomainModel {
         LEBANESE,
         NORMAN,
         PUERTO_RICAN,
+        SOUTH_KOREAN,
         THAI,
         TURKISH,
     }
