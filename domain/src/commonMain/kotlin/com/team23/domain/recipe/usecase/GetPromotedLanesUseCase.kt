@@ -19,10 +19,12 @@ class GetPromotedLanesUseCase(
     suspend fun invoke(): List<PromotedLaneDomainModel> = runCatching {
         recipeRepository.loadAllSummarizedRecipesIfNeeded()
         allSummarizedRecipes = recipeRepository.getAllSummarizedRecipes()
+        val veganRecipes = filterByTag(listOf(VEGAN_TAG))
+
         listOf(
             PromotedLaneDomainModel(PromotedLaneDomainModel.Type.Seasonal, filterSeasonal()),
-            PromotedLaneDomainModel(PromotedLaneDomainModel.Type.Vegetarian, filterByTag(listOf(VEGETARIAN_TAG, VEGGIE_TAG))),
-            PromotedLaneDomainModel(PromotedLaneDomainModel.Type.Vegan, filterByTag(listOf(VEGAN_TAG)))
+            PromotedLaneDomainModel(PromotedLaneDomainModel.Type.Vegetarian, filterByTag(listOf(VEGETARIAN_TAG, VEGGIE_TAG)).filterNot { it in veganRecipes }),
+            PromotedLaneDomainModel(PromotedLaneDomainModel.Type.Vegan, veganRecipes)
         )
     }.getOrElse { emptyList() }
 
