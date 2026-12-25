@@ -22,11 +22,16 @@ import com.team23.neuracrsrecipes.model.uistate.RecipeUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.core.component.getScopeName
+import kotlin.time.Duration.Companion.seconds
 
 class RecipeViewModel(
     private val getFullRecipeByIdUseCase: GetFullRecipeByIdUseCase,
@@ -44,31 +49,49 @@ class RecipeViewModel(
     val uiState: StateFlow<RecipeUiState> = _uiState
     val currentServingsAmount = mutableStateOf(0)
     private lateinit var defaultIngredients: List<IngredientUiModel>
+    private var recipeJob: Job? = null
 
-    suspend fun getRecipe(sanitizedRecipeId: String?, wasTranslated: Boolean = false, translate: Boolean = true) {
+    suspend fun getRecipe(
+        sanitizedRecipeId: String?,
+        wasTranslated: Boolean = false,
+        translate: Boolean = true,
+    ) = coroutineScope {
+        recipeJob?.cancel()
         if (sanitizedRecipeId == null) {
             _uiState.value = RecipeUiState.Error(createErrorUiModel("The recipe link is invalid"))
-            return
+            return@coroutineScope
         }
 
-        _uiState.value = RecipeUiState.Loading
-        currentServingsAmount.value = 0
-        getFullRecipeByIdUseCase.invoke(sanitizedRecipeId.toUrlRecipeId(), translate).collect { result ->
-            result.onSuccess { fullRecipe ->
-                val recipeUiModel = recipeUiMapper.toRecipeUiModel(fullRecipe)
-                if (currentServingsAmount.value == 0) {
-                    currentServingsAmount.value = recipeUiModel.defaultServingsAmount
+        recipeJob = launch {
+            val loadingJob = launch {
+                if (_uiState.value != RecipeUiState.Loading) {
+                    delay(1.seconds)
+                    _uiState.value = RecipeUiState.Loading
                 }
-                defaultIngredients = recipeUiModel.ingredients
-                _uiState.value = RecipeUiState.Data(recipeUiModel.copy(
-                    isTranslated = recipeUiModel.isTranslated || wasTranslated,
-                    isTranslationActive = translate,
-                ))
-            }.onFailure {
-                _uiState.value = RecipeUiState.Error(
-                    createErrorUiModel("${it.getScopeName()} ${it.message}")
-                )
             }
+
+            var firstRecipe = true
+            getFullRecipeByIdUseCase.invoke(sanitizedRecipeId.toUrlRecipeId(), translate)
+                .onCompletion { loadingJob.cancel() }
+                .collect { result ->
+                    loadingJob.cancel()
+                    result.onSuccess { fullRecipe ->
+                        val recipeUiModel = recipeUiMapper.toRecipeUiModel(fullRecipe)
+                        if (firstRecipe) {
+                            currentServingsAmount.value = recipeUiModel.defaultServingsAmount
+                            firstRecipe = false
+                        }
+                        defaultIngredients = recipeUiModel.ingredients
+                        _uiState.value = RecipeUiState.Data(recipeUiModel.copy(
+                            isTranslated = recipeUiModel.isTranslated || wasTranslated,
+                            isTranslationActive = translate,
+                        ))
+                    }.onFailure {
+                        _uiState.value = RecipeUiState.Error(
+                            createErrorUiModel("${it.getScopeName()} ${it.message}")
+                        )
+                    }
+                }
         }
     }
 
