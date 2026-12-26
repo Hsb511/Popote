@@ -38,7 +38,7 @@ internal class TranslationDataRepository : TranslationRepository {
             Translation.getClient(options).use { translator ->
                 translator.downloadModelIfNeeded().await()
                 val translatedTitle = translator.translate(summarizedRecipe.title).await()
-                summarizedRecipe.copy(title = translatedTitle)
+                summarizedRecipe.copy(title = translatedTitle, isTranslated = true)
             }
         } catch (_: MlKitException) {
             // The original recipe is still usable if the model is unavailable offline.

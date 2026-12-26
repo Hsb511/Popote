@@ -2,6 +2,8 @@ package com.team23.neuracrsrecipes.viewmodel
 
 import com.team23.domain.favorite.repository.FavoriteRepository
 import com.team23.domain.grocery.repository.GroceryListRepository
+import com.team23.domain.preference.model.PreferenceDomainModel
+import com.team23.domain.preference.repository.PreferenceRepository
 import com.team23.domain.recipe.model.RecipeDomainModel
 import com.team23.domain.recipe.usecase.GetAllSummarizedRecipesUseCase
 import com.team23.domain.recipe.usecase.GetFullRecipeByIdUseCase
@@ -35,6 +37,7 @@ class HomeViewModel(
     private val overwriteAllSummarizedRecipesUseCase: OverwriteAllSummarizedRecipesUseCase,
     private val favoriteRepository: FavoriteRepository,
     private val groceryListRepository: GroceryListRepository,
+    private val preferenceRepository: PreferenceRepository,
     private val summarizedRecipeUiMapper: SummarizedRecipeUiMapper,
     private val promotedLaneUiMapper: PromotedLaneUiMapper,
     private val tagUiMapper: TagUiMapper,
@@ -44,7 +47,7 @@ class HomeViewModel(
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
     val uiState: StateFlow<HomeUiState> = _uiState
 
-
+    private var translationPref: PreferenceDomainModel.Translation? = null
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
@@ -67,9 +70,11 @@ class HomeViewModel(
                         snackbarHandler.showLoadingRecipe(newRecipesCount)
                     }
 
+                    translationPref = preferenceRepository.getTranslationPreferences().firstOrNull()
+
                     withContext(Dispatchers.Main) {
                         _uiState.value = HomeUiState.Data(
-                            recipes = summarizedRecipeUiMapper.toUiModels(recipes),
+                            recipes = summarizedRecipeUiMapper.toUiModels(recipes, translationPref),
                             promotedLanes = getPromotedLaneUiModels(),
                         )
                     }
@@ -108,7 +113,7 @@ class HomeViewModel(
     }
 
     private suspend fun getPromotedLaneUiModels(): List<PromotedLaneUiModel> =
-        promotedLaneUiMapper.toPromotedLaneUiModels(getPromotedLanesUseCase.invoke())
+        promotedLaneUiMapper.toPromotedLaneUiModels(getPromotedLanesUseCase.invoke(), translationPref)
 
 
     fun onAction(action: HomeAction) {
@@ -159,6 +164,7 @@ class HomeViewModel(
         if (currentState is HomeUiState.Data) {
             _uiState.value = currentState.copy(isRefreshing = true)
             viewModelScope.launch(Dispatchers.IO) {
+                translationPref = preferenceRepository.getTranslationPreferences().firstOrNull()
                 overwriteAllSummarizedRecipesUseCase.invoke()
                     .onFailure {
                         _uiState.value = currentState.copy(isRefreshing = false) }
@@ -167,7 +173,7 @@ class HomeViewModel(
                         snackbarHandler.showLoadingRecipe(newRecipesCount)
                         withContext(Dispatchers.Main) {
                             _uiState.value = HomeUiState.Data(
-                                recipes = recipes.map { summarizedRecipeUiMapper.toUiModel(it) },
+                                recipes = recipes.map { summarizedRecipeUiMapper.toUiModel(it, translationPref) },
                                 promotedLanes = getPromotedLaneUiModels(),
                                 isRefreshing = false
                             )

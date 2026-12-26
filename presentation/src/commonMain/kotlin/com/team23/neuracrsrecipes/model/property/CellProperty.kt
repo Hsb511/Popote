@@ -12,6 +12,9 @@ data class CellProperty(
 	val title: String,
 	val cuisineFlag: FlagProperty? = null,
 	val languageFlag: FlagProperty,
+	val showLanguageFlag: Boolean = true,
+	val isTranslated: Boolean = false,
+	val translation: Translation,
 	val isLocallySaved: Boolean,
 	val localPhone: LocalPhone,
 	val favorite: Favorite,
@@ -35,5 +38,11 @@ data class CellProperty(
 	data class GroceryList(
 		val iconProperty: IconProperty.Resource,
 		val action: CellAction = CellAction.GroceryListClick,
+	)
+
+	@Immutable
+	data class Translation(
+		val iconProperty: IconProperty.Resource,
+		val action: CellAction = CellAction.LocalPhoneClick, // TODO CHANGE THIS
 	)
 }

@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import com.team23.neuracrsrecipes.model.property.FlagProperty
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +33,7 @@ import com.team23.neuracrsrecipes.model.action.CellAction
 import com.team23.neuracrsrecipes.model.property.CellProperty
 import com.team23.view.ds.button.ButtonGroceryList
 import com.team23.view.ds.button.ButtonLike
+import com.team23.view.ds.icon.PopoteIcon
 import com.team23.view.ds.image.PopoteImage
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -59,11 +62,25 @@ fun CellList(
 						.fillMaxHeight()
 						.width(64.dp),
 				)
-				CellFlag(
-					flagProperty = cellProperty.languageFlag,
-					withLanguageWatermark = true,
-					modifier = Modifier.align(Alignment.BottomStart)
-				)
+				if (cellProperty.isTranslated) {
+					IconButton(
+						onClick = { onAction(cellProperty.translation.action) },
+						modifier = Modifier
+							.align(Alignment.BottomStart)
+							.offset(x = (-10).dp, y = 10.dp)
+					) {
+						PopoteIcon(
+							iconProperty = cellProperty.translation.iconProperty,
+							modifier = Modifier.size(20.dp)
+						)
+					}
+				} else if (cellProperty.showLanguageFlag) {
+					CellFlag(
+						flagProperty = cellProperty.languageFlag,
+						withLanguageWatermark = true,
+						modifier = Modifier.align(Alignment.BottomStart)
+					)
+				}
 			}
 			Box(modifier = Modifier.fillMaxSize()) {
 				Text(

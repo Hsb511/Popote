@@ -23,6 +23,7 @@ sealed class RecipeDomainModel(
         override val source: Source,
         override val isInGroceryList: Boolean,
         val cuisineRegion: TagDomainModel.CuisineRegion? = null,
+        val isTranslated: Boolean = false,
     ) : RecipeDomainModel(
         id = id,
         title = title,

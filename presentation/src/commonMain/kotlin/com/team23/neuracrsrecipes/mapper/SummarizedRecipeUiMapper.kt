@@ -1,5 +1,6 @@
 package com.team23.neuracrsrecipes.mapper
 
+import com.team23.domain.preference.model.PreferenceDomainModel
 import com.team23.domain.recipe.model.LanguageDomainModel
 import com.team23.domain.recipe.model.RecipeDomainModel
 import com.team23.domain.recipe.model.RecipeDomainModel.Source
@@ -11,10 +12,10 @@ class SummarizedRecipeUiMapper(
     private val tagUiMapper: TagUiMapper,
 ) {
 
-    fun toUiModels(summarizedRecipes: List<RecipeDomainModel.Summarized>) =
-        summarizedRecipes.map(::toUiModel)
+    fun toUiModels(summarizedRecipes: List<RecipeDomainModel.Summarized>, translationPref: PreferenceDomainModel.Translation?) =
+        summarizedRecipes.map { toUiModel(it, translationPref) }
 
-    fun toUiModel(summarizedRecipe: RecipeDomainModel.Summarized) = with(summarizedRecipe) {
+    fun toUiModel(summarizedRecipe: RecipeDomainModel.Summarized, translationPref: PreferenceDomainModel.Translation?) = with(summarizedRecipe) {
         SummarizedRecipeUiModel(
             id = id,
             title = title,
@@ -23,10 +24,12 @@ class SummarizedRecipeUiMapper(
                 LanguageDomainModel.ENGLISH -> FlagProperty.UK_US
                 LanguageDomainModel.FRENCH -> FlagProperty.FRENCH
             },
+            showLanguageFlag = translationPref !is PreferenceDomainModel.Translation.WithLocale,
             isFavorite = isFavorite,
             isLocallySaved = source is Source.Local.Saved,
             isInGroceryList = isInGroceryList,
             cuisineFlag = cuisineRegion?.let { tagUiMapper.toFlagProperty(it) },
+            isTranslated = isTranslated,
         )
     }
 }

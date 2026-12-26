@@ -3,6 +3,7 @@ package com.team23.neuracrsrecipes.viewmodel
 import com.team23.domain.favorite.repository.FavoriteRepository
 import com.team23.domain.favorite.usecase.GetAllFavoritesUseCase
 import com.team23.domain.grocery.repository.GroceryListRepository
+import com.team23.domain.preference.model.PreferenceDomainModel
 import com.team23.domain.preference.repository.PreferenceRepository
 import com.team23.neuracrsrecipes.extension.next
 import com.team23.neuracrsrecipes.handler.SnackbarHandler
@@ -34,15 +35,16 @@ class FavoriteViewModel(
     private val snackbarHandler: SnackbarHandler,
 ) {
     val uiState: StateFlow<FavoriteUiState> = combine(
-        getAllFavoritesUseCase.invoke().map(summarizedRecipeUiMapper::toUiModels),
-        preferenceRepository.getDisplayType().map(displayTypeUiMapper::toDisplayTypeUiModel)
-    ) { favorites, displayType ->
+        getAllFavoritesUseCase.invoke(),
+        preferenceRepository.getDisplayType().map(displayTypeUiMapper::toDisplayTypeUiModel),
+        preferenceRepository.getTranslationPreferences(),
+    ) { favorites, displayType, translationPref ->
         if (favorites.isEmpty()) {
             FavoriteUiState.Data.Empty
         } else {
             FavoriteUiState.Data.WithFavorites(
                 displayType = displayType,
-                favorites = favorites,
+                favorites = summarizedRecipeUiMapper.toUiModels(favorites, translationPref),
             )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, FavoriteUiState.Loading)

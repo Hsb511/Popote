@@ -15,4 +15,6 @@ data class SummarizedRecipeUiModel(
     val isFavorite: Boolean,
     val isLocallySaved: Boolean,
     val isInGroceryList: Boolean,
+    val isTranslated: Boolean = false,
+    val showLanguageFlag: Boolean = true,
 )

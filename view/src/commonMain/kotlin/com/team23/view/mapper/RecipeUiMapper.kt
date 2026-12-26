@@ -1,9 +1,17 @@
 package com.team23.view.mapper
 
 import androidx.compose.ui.unit.Dp
+import com.team23.neuracrsrecipes.model.action.CellAction
 import com.team23.neuracrsrecipes.model.property.CellProperty
+import com.team23.neuracrsrecipes.model.property.ColorProperty
 import com.team23.neuracrsrecipes.model.property.DisplayType
+import com.team23.neuracrsrecipes.model.property.IconProperty
 import com.team23.neuracrsrecipes.model.uimodel.SummarizedRecipeUiModel
+import com.team23.view.Res
+import com.team23.view.ic_local_smartphone
+import com.team23.view.ic_translate
+import com.team23.view.locally_saved_button_content_description
+import com.team23.view.recipe_translate_button_content_description
 
 class RecipeUiMapper {
     private val localPhoneUiMapper = LocalPhoneUiMapper()
@@ -21,6 +29,9 @@ class RecipeUiMapper {
         title = recipe.title,
         cuisineFlag = recipe.cuisineFlag,
         languageFlag = recipe.languageFlag,
+        showLanguageFlag = recipe.showLanguageFlag,
+        isTranslated = recipe.isTranslated,
+        translation = createTranslationIcon(),
         isLocallySaved = recipe.isLocallySaved,
         localPhone = localPhoneUiMapper.toLocalPhoneProperty(),
         favorite = CellProperty.Favorite(
@@ -30,5 +41,13 @@ class RecipeUiMapper {
             iconProperty = groceryListUiMapper.toGroceryListIconProperty(recipe.isInGroceryList),
         ),
         maxHeight = maxHeight,
+    )
+
+    private fun createTranslationIcon() = CellProperty.Translation(
+        iconProperty = IconProperty.Resource(
+            drawableResource = Res.drawable.ic_translate,
+            contentDescription = Res.string.recipe_translate_button_content_description,
+            tint = ColorProperty.DefaultIcon,
+        ),
     )
 }

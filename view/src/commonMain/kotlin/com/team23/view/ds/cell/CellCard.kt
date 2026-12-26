@@ -3,7 +3,6 @@ package com.team23.view.ds.cell
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -12,6 +11,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +29,7 @@ import com.team23.view.Res
 import com.team23.view.ds.button.ButtonGroceryList
 import com.team23.view.ds.button.ButtonLike
 import com.team23.view.ds.button.ButtonLocalPhone
+import com.team23.view.ds.icon.PopoteIcon
 import com.team23.view.ds.image.PopoteImage
 import com.team23.view.extension.getImageMaxHeight
 import com.team23.view.ic_local_smartphone
@@ -70,11 +71,20 @@ internal fun CellCard(
                     .align(Alignment.BottomStart)
                     .padding(end = 32.dp)
             ) {
-                CellFlag(
-                    flagProperty = cellProperty.languageFlag,
-                    withLanguageWatermark = true,
-                    bottomStartCorner = 0.dp,
-                )
+                if (cellProperty.isTranslated) {
+                    IconButton(
+                        onClick = { onAction(cellProperty.translation.action) },
+                        modifier = Modifier.offset(x = (-8).dp, y = 8.dp)
+                    ) {
+                        PopoteIcon(iconProperty = cellProperty.translation.iconProperty)
+                    }
+                } else if (cellProperty.showLanguageFlag) {
+                    CellFlag(
+                        flagProperty = cellProperty.languageFlag,
+                        withLanguageWatermark = true,
+                        bottomStartCorner = 0.dp,
+                    )
+                }
                 Text(
                     text = cellProperty.title,
                     color = MaterialTheme.colorScheme.onTertiary,

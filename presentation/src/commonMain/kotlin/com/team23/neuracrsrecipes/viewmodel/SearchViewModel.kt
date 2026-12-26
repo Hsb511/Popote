@@ -3,6 +3,7 @@ package com.team23.neuracrsrecipes.viewmodel
 import androidx.compose.runtime.mutableStateOf
 import com.team23.domain.favorite.repository.FavoriteRepository
 import com.team23.domain.grocery.repository.GroceryListRepository
+import com.team23.domain.preference.repository.PreferenceRepository
 import com.team23.domain.recipe.usecase.SearchSummarizedRecipesUseCase
 import com.team23.domain.tag.usecase.GetAndSortAllTagsUseCase
 import com.team23.neuracrsrecipes.handler.SnackbarHandler
@@ -20,8 +21,9 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -30,6 +32,7 @@ class SearchViewModel(
     private val searchSummarizedRecipesUseCase: SearchSummarizedRecipesUseCase,
     private val favoriteRepository: FavoriteRepository,
     private val groceryListRepository: GroceryListRepository,
+    private val preferenceRepository: PreferenceRepository,
     private val tagUiMapper: TagUiMapper,
     private val summarizedRecipeUiMapper: SummarizedRecipeUiMapper,
     private val viewModelScope: CoroutineScope,
@@ -101,12 +104,14 @@ class SearchViewModel(
         val selectedTagLabels = tagsList.filter { it.isSelected }.map { it.label }
 
         viewModelScope.launch {
-            searchSummarizedRecipesUseCase.invoke(searchText = searchText, tagsList = selectedTagLabels)
-                .map { recipes -> recipes.map(summarizedRecipeUiMapper::toUiModel) }
+            combine(
+                searchSummarizedRecipesUseCase.invoke(searchText = searchText, tagsList = selectedTagLabels),
+                preferenceRepository.getTranslationPreferences(),
+            ) { recipeUiModels, translationPref ->
+                _recipes.value = recipeUiModels.map { recipes -> summarizedRecipeUiMapper.toUiModel(recipes, translationPref) }
+            }
                 .flowOn(Dispatchers.Default)
-                .collect { recipeUiModels ->
-                    _recipes.value = recipeUiModels
-                }
+                .collect()
         }
     }
 

@@ -1,6 +1,5 @@
 package com.team23.view.mapper
 
-import com.team23.neuracrsrecipes.model.action.CellAction
 import com.team23.neuracrsrecipes.model.property.CellProperty
 import com.team23.neuracrsrecipes.model.property.ColorProperty
 import com.team23.neuracrsrecipes.model.property.IconProperty
@@ -17,6 +16,5 @@ class LocalPhoneUiMapper {
                 contentDescription = Res.string.locally_saved_button_content_description,
                 tint = ColorProperty.DefaultIcon,
             ),
-            action = CellAction.LocalPhoneClick,
         )
 }
