@@ -7,4 +7,5 @@ enum class CellAction {
     LocalPhoneClick,
     FavoriteClick,
     GroceryListClick,
+    TranslationClick,
 }

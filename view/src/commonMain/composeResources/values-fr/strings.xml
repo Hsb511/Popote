@@ -39,6 +39,7 @@
     <string name="recipe_instructions_title">Instructions</string>
     <string name="recipe_copy_to_clipboard_a11y">Copier dans le presse-papier</string>
     <string name="recipe_local_phone_info">Cette icône signifie que cette recette a été ajouté par vous et n'est disponible que sur ce téléphone.</string>
+    <string name="recipe_translation_info">Traduction automatique par ML Kit de Google. Vous pouvez changer les paramètres globaux ou voir la version originale dans la recette.</string>
     <string name="recipe_update_label">Modifier</string>
     <string name="recipe_delete_label">Supprimer</string>
     <string name="recipe_delete_dialog_title">Confirmation de suppression</string>

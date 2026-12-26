@@ -8,6 +8,7 @@ interface SnackbarHandler {
     suspend fun showLoadingEnded(): SnackbarResultUiModel
     suspend fun showFavoriteMessage(recipeTitle: String): SnackbarResultUiModel
     suspend fun showLocalPhoneMessage()
+    suspend fun showTranslationMessage()
     suspend fun showRecipeHasBeenSaved(recipeTitle: String): SnackbarResultUiModel
     suspend fun showRecipeHasBeenDeleted(recipeTitle: String)
     suspend fun showRecipeHasNotBeenDeleted(recipeTitle: String)

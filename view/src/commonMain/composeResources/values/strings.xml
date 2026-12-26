@@ -39,6 +39,7 @@
     <string name="recipe_instructions_title">Instructions</string>
     <string name="recipe_copy_to_clipboard_a11y">Copy to clipboard</string>
     <string name="recipe_local_phone_info">This icon means that this recipe has been added by you and is only available on this phone.</string>
+    <string name="recipe_translation_info">Automatic translation by Google ML Kit. You can change the global settings or view the original version in the recipe.</string>
     <string name="recipe_update_label">Update</string>
     <string name="recipe_delete_label">Delete</string>
     <string name="recipe_delete_dialog_title">Confirm deleting</string>

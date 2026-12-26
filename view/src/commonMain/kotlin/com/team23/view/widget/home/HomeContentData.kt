@@ -165,6 +165,7 @@ internal fun handleCellAction(action: CellAction, recipeId: String, recipeTitle:
     when (action) {
         CellAction.FavoriteClick -> onAction(HomeAction.ToggleFavorite(recipeId, recipeTitle))
         CellAction.LocalPhoneClick -> onAction(HomeAction.ShowLocalPhoneMessage)
+        CellAction.TranslationClick -> onAction(HomeAction.ShowTranslationMessage)
         CellAction.GroceryListClick -> onAction(HomeAction.ToggleGroceryList(recipeId, recipeTitle))
     }
 }

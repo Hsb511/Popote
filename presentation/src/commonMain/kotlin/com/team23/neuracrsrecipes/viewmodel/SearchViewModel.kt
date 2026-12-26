@@ -69,6 +69,7 @@ class SearchViewModel(
             is SearchAction.FavoriteClick -> favoriteClick(action)
             is SearchAction.RecipeClick -> recipeClick(action.recipeId)
             is SearchAction.LocalPhoneClick -> onLocalPhoneClick()
+            is SearchAction.TranslationClick -> onTranslationClick()
             is SearchAction.GroceryListClick -> onGroceryListClick(action)
         }
     }
@@ -94,6 +95,12 @@ class SearchViewModel(
     private fun onLocalPhoneClick() {
         viewModelScope.launch(Dispatchers.IO) {
             snackbarHandler.showLocalPhoneMessage()
+        }
+    }
+
+    private fun onTranslationClick() {
+        viewModelScope.launch(Dispatchers.IO) {
+            snackbarHandler.showTranslationMessage()
         }
     }
 

@@ -43,6 +43,6 @@ data class CellProperty(
 	@Immutable
 	data class Translation(
 		val iconProperty: IconProperty.Resource,
-		val action: CellAction = CellAction.LocalPhoneClick, // TODO CHANGE THIS
+		val action: CellAction = CellAction.TranslationClick,
 	)
 }

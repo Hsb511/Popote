@@ -68,6 +68,7 @@ fun FavoriteDataScreen(
 					when (action) {
                         CellAction.FavoriteClick -> onAction(FavoriteAction.FavoriteClick(cellProperty.id))
                         CellAction.LocalPhoneClick -> onAction(FavoriteAction.LocalPhoneClick)
+                        CellAction.TranslationClick -> onAction(FavoriteAction.TranslationClick)
                         CellAction.GroceryListClick -> onAction(FavoriteAction.ToggleGroceryListClick(cellProperty.id))
                     }
 				},

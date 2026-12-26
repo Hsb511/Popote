@@ -9,6 +9,7 @@ import com.team23.view.Res
 import com.team23.view.add_recipe_save_snackbar_action
 import com.team23.view.add_recipe_save_snackbar_message
 import com.team23.view.recipe_local_phone_info
+import com.team23.view.recipe_translation_info
 import com.team23.view.snackbar_favorite
 import com.team23.view.snackbar_favorite_action
 import com.team23.view.snackbar_grocery_list
@@ -82,6 +83,12 @@ class ComposeSnackbarHandler(
         )
     }
 
+    override suspend fun showTranslationMessage() {
+        snackbarHostState.showSnackbar(
+            message = getString(Res.string.recipe_translation_info),
+            duration = SnackbarDuration.Short,
+        )
+    }
 
     override suspend fun showRecipeHasBeenSaved(recipeTitle: String): SnackbarResultUiModel {
         snackbarHostState.currentSnackbarData?.dismiss()

@@ -120,6 +120,7 @@ class HomeViewModel(
         when (action) {
             is HomeAction.RefreshRecipes -> refreshRecipes()
             is HomeAction.ShowLocalPhoneMessage -> onLocalPhoneClick()
+            is HomeAction.ShowTranslationMessage -> onTranslationClick()
             is HomeAction.ToggleFavorite -> favoriteClick(action.recipeId, action.recipeTitle)
             is HomeAction.ToggleGroceryList -> groceryListClick(action.recipeId, action.recipeTitle)
         }
@@ -156,6 +157,12 @@ class HomeViewModel(
     private fun onLocalPhoneClick() {
         viewModelScope.launch(Dispatchers.IO) {
             snackbarHandler.showLocalPhoneMessage()
+        }
+    }
+
+    private fun onTranslationClick() {
+        viewModelScope.launch(Dispatchers.IO) {
+            snackbarHandler.showTranslationMessage()
         }
     }
 

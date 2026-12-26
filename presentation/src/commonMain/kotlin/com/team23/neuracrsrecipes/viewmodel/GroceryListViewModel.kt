@@ -95,6 +95,7 @@ class GroceryListViewModel(
                 CellAction.LocalPhoneClick -> snackbarHandler.showLocalPhoneMessage()
                 CellAction.FavoriteClick -> handleFavoriteClick(action.recipeId, action.recipeTitle)
                 CellAction.GroceryListClick -> groceryListClick(action.recipeId, action.recipeTitle)
+                CellAction.TranslationClick -> snackbarHandler.showTranslationMessage()
             }
         }
     }

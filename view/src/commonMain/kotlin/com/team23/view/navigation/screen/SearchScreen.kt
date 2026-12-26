@@ -137,6 +137,7 @@ internal fun SearchScreen(
                             CellAction.FavoriteClick -> performAction(SearchAction.FavoriteClick(item.id, item.cellProperty.title))
                             CellAction.LocalPhoneClick -> performAction(SearchAction.LocalPhoneClick)
                             CellAction.GroceryListClick -> performAction(SearchAction.GroceryListClick(item.id, item.cellProperty.title))
+                            CellAction.TranslationClick -> performAction(SearchAction.TranslationClick)
                         }
                     },
                     modifier = Modifier

@@ -57,6 +57,7 @@ class FavoriteViewModel(
             is FavoriteAction.FavoriteClick -> onFavoriteClick(action.recipeId)
             is FavoriteAction.DisplayClick -> onDisplayTypeClick()
             is FavoriteAction.LocalPhoneClick -> onLocalPhoneClick()
+            is FavoriteAction.TranslationClick -> onTranslationClick()
             is FavoriteAction.RemoveAllConfirm -> onRemoveAllConfirm()
             is FavoriteAction.ToggleGroceryListClick -> onToggleGroceryListClick(action.recipeId)
             is FavoriteAction.OpenRemoveAll -> emitUiEvent(FavoriteUiEvent.OpenRemoveAllDialog)
@@ -83,6 +84,12 @@ class FavoriteViewModel(
     fun onLocalPhoneClick() {
         viewModelScope.launch(Dispatchers.IO) {
             snackbarHandler.showLocalPhoneMessage()
+        }
+    }
+
+    private fun onTranslationClick() {
+        viewModelScope.launch(Dispatchers.IO) {
+            snackbarHandler.showTranslationMessage()
         }
     }
 
