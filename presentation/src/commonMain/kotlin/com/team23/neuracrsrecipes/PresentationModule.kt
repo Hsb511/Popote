@@ -23,6 +23,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.plus
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
 val presentationModule = module {
@@ -47,7 +48,7 @@ val presentationModule = module {
     // View model
     factoryOf(::AddViewModel)
     factoryOf(::FavoriteViewModel)
-    factoryOf(::HomeViewModel)
+    singleOf(::HomeViewModel)
     factoryOf(::RecipeViewModel)
     factoryOf(::SearchViewModel)
     factoryOf(::PreferencesViewModel)

@@ -5,6 +5,7 @@ import com.team23.domain.grocery.repository.GroceryListRepository
 import com.team23.domain.preference.model.PreferenceDomainModel
 import com.team23.domain.preference.repository.PreferenceRepository
 import com.team23.domain.recipe.model.RecipeDomainModel
+import com.team23.domain.recipe.repository.RecipeRepository
 import com.team23.domain.recipe.usecase.GetAllSummarizedRecipesUseCase
 import com.team23.domain.recipe.usecase.GetFullRecipeByIdUseCase
 import com.team23.domain.recipe.usecase.GetPromotedLanesUseCase
@@ -15,19 +16,19 @@ import com.team23.neuracrsrecipes.mapper.SummarizedRecipeUiMapper
 import com.team23.neuracrsrecipes.mapper.TagUiMapper
 import com.team23.neuracrsrecipes.model.action.HomeAction
 import com.team23.neuracrsrecipes.model.uimodel.ErrorUiModel
-import com.team23.neuracrsrecipes.model.uimodel.PromotedLaneUiModel
 import com.team23.neuracrsrecipes.model.uimodel.SnackbarResultUiModel
 import com.team23.neuracrsrecipes.model.uimodel.SummarizedRecipeUiModel
 import com.team23.neuracrsrecipes.model.uistate.HomeUiState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.koin.core.component.getScopeName
 
 class HomeViewModel(
@@ -38,6 +39,7 @@ class HomeViewModel(
     private val favoriteRepository: FavoriteRepository,
     private val groceryListRepository: GroceryListRepository,
     private val preferenceRepository: PreferenceRepository,
+    private val recipeRepository: RecipeRepository,
     private val summarizedRecipeUiMapper: SummarizedRecipeUiMapper,
     private val promotedLaneUiMapper: PromotedLaneUiMapper,
     private val tagUiMapper: TagUiMapper,
@@ -48,77 +50,108 @@ class HomeViewModel(
     val uiState: StateFlow<HomeUiState> = _uiState
 
     private var translationPref: PreferenceDomainModel.Translation? = null
+    private var loadJob: Job? = null
 
-    init {
-        viewModelScope.launch(Dispatchers.IO) {
-            viewModelScope.launch(Dispatchers.IO) {
-                snackbarHandler.showStartLoading()
-            }
-            getAllSummarizedRecipesUseCase.invoke()
-                .onFailure {
-                    withContext(Dispatchers.Main) {
-                        _uiState.value = HomeUiState.Error(
-                            errorUiModel = ErrorUiModel(
-                                message = "${it.getScopeName()} ${it.message}",
-                                redirectToWebsite = {},
-                            )
-                        )
-                    }
-                }.onSuccess { data ->
-                    val (recipes, newRecipesCount) = data
-                    viewModelScope.launch(Dispatchers.IO) {
-                        snackbarHandler.showLoadingRecipe(newRecipesCount)
-                    }
+    fun onVisible() = loadRecipes(refresh = false)
 
-                    translationPref = preferenceRepository.getTranslationPreferences().firstOrNull()
+    private fun loadRecipes(refresh: Boolean) {
+        if (loadJob?.isActive == true) return
+        val current = _uiState.value as? HomeUiState.Data
+        if (refresh && current == null) return
 
-                    withContext(Dispatchers.Main) {
-                        _uiState.value = HomeUiState.Data(
-                            recipes = summarizedRecipeUiMapper.toUiModels(recipes, translationPref),
-                            promotedLanes = getPromotedLaneUiModels(),
-                        )
-                    }
-                    recipes.forEach { recipe ->
-                        getFullRecipeByIdUseCase.invoke(recipe.id, translate = false).firstOrNull()?.getOrNull()?.let { fullRecipe ->
-                            val currentState = _uiState.value
-                            if (currentState is HomeUiState.Data) {
-                                withContext(Dispatchers.Main) {
-                                    _uiState.value = currentState.copy(
-                                        recipes = updateRecipesWithCuisineFlag(currentState.recipes, fullRecipe),
-                                        promotedLanes = currentState.promotedLanes.map { promotedLane ->
-                                            promotedLane.copy(
-                                                recipes = updateRecipesWithCuisineFlag(promotedLane.recipes, fullRecipe)
-                                            )
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    if (newRecipesCount != 0) {
+        if (current == null) {
+            _uiState.value = HomeUiState.Loading
+            viewModelScope.launch { snackbarHandler.showStartLoading() }
+        } else if (refresh) {
+            _uiState.value = current.copy(isRefreshing = true)
+        }
+
+        loadJob = viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val preference = preferenceRepository.getTranslationPreferences().firstOrNull()
+                if (!refresh && current != null && preference == translationPref && syncStoredRecipes(current)) {
+                    return@launch
+                }
+
+                val (recipes, newRecipesCount) = getRecipes(refresh, preference)
+                if (current == null || refresh) {
+                    viewModelScope.launch { snackbarHandler.showLoadingRecipe(newRecipesCount) }
+                }
+                val data = HomeUiState.Data(
+                    recipes = summarizedRecipeUiMapper.toUiModels(recipes, preference),
+                    promotedLanes = promotedLaneUiMapper.toPromotedLaneUiModels(getPromotedLanesUseCase.invoke(), preference),
+                )
+                translationPref = preference
+                _uiState.value = data
+                viewModelScope.launch(Dispatchers.IO) {
+                    loadCuisineFlags(recipes)
+                    if (refresh || (current == null && newRecipesCount != 0)) {
                         snackbarHandler.showLoadingEnded()
                     }
                 }
-        }
-    }
-
-    private fun updateRecipesWithCuisineFlag(recipes: List<SummarizedRecipeUiModel>, fullRecipe: RecipeDomainModel.Full): List<SummarizedRecipeUiModel> {
-        return recipes.map { recipe ->
-            if (recipe.id == fullRecipe.id) {
-                recipe.copy(cuisineFlag = tagUiMapper.toFlagProperty(fullRecipe.tags))
-            } else {
-                recipe
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (current == null) {
+                    snackbarHandler.showLoadingRecipe(0)
+                    _uiState.value = HomeUiState.Error(
+                        errorUiModel = ErrorUiModel(
+                            message = "${e.getScopeName()} ${e.message}",
+                            redirectToWebsite = {},
+                        )
+                    )
+                } else if (refresh) {
+                    _uiState.update { if (it is HomeUiState.Data) it.copy(isRefreshing = false) else it }
+                }
             }
         }
     }
 
-    private suspend fun getPromotedLaneUiModels(): List<PromotedLaneUiModel> =
-        promotedLaneUiMapper.toPromotedLaneUiModels(getPromotedLanesUseCase.invoke(), translationPref)
+    private suspend fun getRecipes(
+        refresh: Boolean,
+        preference: PreferenceDomainModel.Translation?,
+    ): Pair<List<RecipeDomainModel.Summarized>, Int> {
+        if (!refresh) return getAllSummarizedRecipesUseCase.invoke().getOrThrow()
+        val updated = overwriteAllSummarizedRecipesUseCase.invoke().getOrThrow()
+        if (preference !is PreferenceDomainModel.Translation.WithLocale) return updated
 
+        // The overwrite use case returns untranslated summaries.
+        return getAllSummarizedRecipesUseCase.invoke().getOrThrow().first to updated.second
+    }
+
+    // Detail can change favorites and groceries without invalidating translated titles.
+    private suspend fun syncStoredRecipes(current: HomeUiState.Data): Boolean {
+        val stored = recipeRepository.getAllSummarizedRecipes().associateBy { it.id }
+        if (stored.size != current.recipes.size || current.recipes.any { it.id !in stored }) return false
+
+        updateRecipes { recipe ->
+            val summary = stored[recipe.id] ?: return@updateRecipes recipe
+            recipe.copy(isFavorite = summary.isFavorite, isInGroceryList = summary.isInGroceryList)
+        }
+        return true
+    }
+
+    private suspend fun loadCuisineFlags(recipes: List<RecipeDomainModel.Summarized>) {
+        recipes.forEach { recipe ->
+            val fullRecipe = getFullRecipeByIdUseCase.invoke(recipe.id, translate = false)
+                .firstOrNull()?.getOrNull() ?: return@forEach
+            val flag = tagUiMapper.toFlagProperty(fullRecipe.tags)
+            updateRecipes { if (it.id == recipe.id) it.copy(cuisineFlag = flag) else it }
+        }
+    }
+
+    private fun updateRecipes(transform: (SummarizedRecipeUiModel) -> SummarizedRecipeUiModel) {
+        _uiState.update { state ->
+            if (state !is HomeUiState.Data) state else state.copy(
+                recipes = state.recipes.map(transform),
+                promotedLanes = state.promotedLanes.map { it.copy(recipes = it.recipes.map(transform)) },
+            )
+        }
+    }
 
     fun onAction(action: HomeAction) {
         when (action) {
-            is HomeAction.RefreshRecipes -> refreshRecipes()
+            is HomeAction.RefreshRecipes -> loadRecipes(refresh = true)
             is HomeAction.ShowLocalPhoneMessage -> onLocalPhoneClick()
             is HomeAction.ShowTranslationMessage -> onTranslationClick()
             is HomeAction.ToggleFavorite -> favoriteClick(action.recipeId, action.recipeTitle)
@@ -129,12 +162,12 @@ class HomeViewModel(
     private fun favoriteClick(recipeId: String, recipeTitle: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val isFavorite = favoriteRepository.updateFavorite(recipeId)
-            recomputeState(recipeId, toggleFavorite = true)
+            updateRecipes { if (it.id == recipeId) it.copy(isFavorite = isFavorite) else it }
             if (isFavorite) {
                 val result = snackbarHandler.showFavoriteMessage(recipeTitle)
                 if (result == SnackbarResultUiModel.ActionPerformed) {
-                    favoriteRepository.updateFavorite(recipeId)
-                    recomputeState(recipeId, toggleFavorite = true)
+                    val restored = favoriteRepository.updateFavorite(recipeId)
+                    updateRecipes { if (it.id == recipeId) it.copy(isFavorite = restored) else it }
                 }
             }
         }
@@ -143,12 +176,12 @@ class HomeViewModel(
     private fun groceryListClick(recipeId: String, recipeTitle: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val isInGroceryList = groceryListRepository.toggleInGroceryList(recipeId)
-            recomputeState(recipeId, toggleGroceryList = true)
+            updateRecipes { if (it.id == recipeId) it.copy(isInGroceryList = isInGroceryList) else it }
             if (isInGroceryList) {
                 val result = snackbarHandler.showGroceryListMessage(recipeTitle)
                 if (result == SnackbarResultUiModel.ActionPerformed) {
-                    groceryListRepository.toggleInGroceryList(recipeId)
-                    recomputeState(recipeId, toggleGroceryList = true)
+                    val restored = groceryListRepository.toggleInGroceryList(recipeId)
+                    updateRecipes { if (it.id == recipeId) it.copy(isInGroceryList = restored) else it }
                 }
             }
         }
@@ -163,48 +196,6 @@ class HomeViewModel(
     private fun onTranslationClick() {
         viewModelScope.launch(Dispatchers.IO) {
             snackbarHandler.showTranslationMessage()
-        }
-    }
-
-    private fun refreshRecipes() {
-        val currentState = _uiState.value
-        if (currentState is HomeUiState.Data) {
-            _uiState.value = currentState.copy(isRefreshing = true)
-            viewModelScope.launch(Dispatchers.IO) {
-                translationPref = preferenceRepository.getTranslationPreferences().firstOrNull()
-                overwriteAllSummarizedRecipesUseCase.invoke()
-                    .onFailure {
-                        _uiState.value = currentState.copy(isRefreshing = false) }
-                    .onSuccess { data ->
-                        val (recipes, newRecipesCount) = data
-                        snackbarHandler.showLoadingRecipe(newRecipesCount)
-                        withContext(Dispatchers.Main) {
-                            _uiState.value = HomeUiState.Data(
-                                recipes = recipes.map { summarizedRecipeUiMapper.toUiModel(it, translationPref) },
-                                promotedLanes = getPromotedLaneUiModels(),
-                                isRefreshing = false
-                            )
-                        }
-                        snackbarHandler.showLoadingEnded()
-                    }
-            }
-        }
-    }
-
-    private suspend fun recomputeState(recipeId: String, toggleFavorite: Boolean = false, toggleGroceryList: Boolean = false) {
-        val currentState = _uiState.value
-        if (currentState is HomeUiState.Data) {
-            val newRecipes = currentState.recipes.toMutableList()
-            val recipe = newRecipes.first { recipe -> recipe.id == recipeId }
-            val recipeIndex = newRecipes.indexOf(recipe)
-            newRecipes.remove(recipe)
-            newRecipes.add(recipeIndex, recipe.copy(
-                isFavorite = if (toggleFavorite) !recipe.isFavorite else recipe.isFavorite,
-                isInGroceryList = if (toggleGroceryList) !recipe.isInGroceryList else recipe.isInGroceryList
-            ))
-            _uiState.update {
-                currentState.copy(recipes = newRecipes, promotedLanes = getPromotedLaneUiModels())
-            }
         }
     }
 }

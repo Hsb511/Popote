@@ -1,6 +1,7 @@
 package com.team23.view.navigation.screen
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -24,8 +25,12 @@ internal data object HomeScreen: Screen {
 
         LocalTitle.current.value = null
 
+        LaunchedEffect(homeViewModel) {
+            homeViewModel.onVisible()
+        }
+
         HomeScreen(
-            homeUiState = homeViewModel.uiState.collectAsState(initial = HomeUiState.Loading).value,
+            homeUiState = homeViewModel.uiState.collectAsState().value,
             homeRecipeClick = { recipeId ->
                 appNavigator.navigateToRecipe(navigator, recipeId)
             },
